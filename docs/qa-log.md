@@ -125,8 +125,14 @@ node tests/e2e.test.mjs
 | 46 | 390px 窄屏下历史导航按钮只有 15px 高，面板/大字幕依赖 `translateX(-50%)` 容易溢出 | `.il-nav-jump` 无高度，浮层只有桌面居中规则；触控目标未随断点放大 | `il-nav-jump` 补 30px、移动端 44px；≤480px 面板和浮层改左右 8px 贴边、`100dvh` 限高；`pointer:coarse` 放大到 40–48px | Edge E2E 390×844 / 320×568：无横向溢出、最小目标边 ≥24px |
 | 47 | 移动 E2E 首次测到 `innerWidth=571`，等于没测到 390px；`isMobile:true` 下设备模拟把布局视口放大 | 测试参数与页面 viewport 期望不一致 | 改为 390×844、`deviceScaleFactor:1`、`hasTouch:true`、`isMobile:false`，直接按 CSS 视口断言 | E2E 输出 390 宽布局与浮层边界 |
 | 48 | 云南 TRS 页没有 `<h1>`，结构导航标题数为 0；补合成标题后取到 `document.title` 的“云南省生态环境厅-其他文件”，不含文章名 | 政务模板用 `div` 承载标题，`document.title` 是站点/栏目名 | 先按 `.article-title`、`.lzy-zn-tt`、`.wz-title` 等明确类名取 5–80 字文章标题，`document.title` 仅兜底；合成条目标 `synthetic`，工具栏显示“页面” | 政务回归断言 `headings[0].synthetic` 且匹配 `/关于印发/` |
-| 49 | SPA 用“两个已有 `main` 切换 `hidden`”换页时，URL 不变、无新增节点，面板不刷新 | MutationObserver 只观察 `childList`，不观察属性 | 对 `main` / `article` / `#UCAP-CONTENT` / `.TRS_Editor` 等主容器增加 `hidden`、`aria-hidden`、`class`、`style` 观察；通用 `.content` 的动画类名不触发 | 新增单测：切换 `hidden` 后 800ms 内发 `page:change` 且导航出现“第二页” |
+| 49 | SPA 用“两个已有 `main` 切换 `hidden`”换页时，URL 不变、无新增节点，面板不刷新 | MutationObserver 只观察 `childList`，不观察属性 | 对 `main` / `[role="main"]` / 政务主容器增加 `hidden`、`aria-hidden`、`class`、`style` 观察；通用 `article` 卡片与 `.content` 的动画类名不触发 | 新增单测：切换 `hidden` 后 800ms 内发 `page:change` 且导航出现“第二页” |
 
 补充：`PageWatch` 的 `start()` 原先用 `observer` 是否存在做幂等，浏览器无 `MutationObserver` 时会重复挂监听；改为独立 `_started` 标记。`stop()` 同时清 timer、还原 history、断开 observer，重复 `init()` 不叠加监听。
 
 真实回归样本与来源写在 `tests/fixtures/gov/README.md`；测试只读取静态 HTML，不执行页面脚本、不访问网络。
+
+## v0.3.2：自检漏报修复（50）
+
+| # | 证据 | 根因 | 修复 | 验证 |
+| --- | --- | --- | --- | --- |
+| 50 | 演示页明明有 4 个反例（缺 alt、无名称按钮、无标签输入框、模糊链接），自检只报 3 类 / 3 处；第 4 个按钮漏报 | `accessibleName()` 直接把 `textContent` 当名称，`<span aria-hidden="true">🔍</span>` 被算成按钮名 | 改为遍历文本节点，跳过 `aria-hidden="true"`、`data-a11y-ignore`、`.a11y-hide`、`.a11y-decor` 子树；`aria-label` / `aria-labelledby` / `title` 仍优先；`img[alt]` 与 `svg title` 也排除隐藏子树 | 新增单测“aria-hidden 图标不算控件名”；E2E 自检同时断言图片、标签、无名称控件 |

@@ -141,6 +141,7 @@ try {
   const auditText = await page.$eval('#audit-list', (el) => el.textContent);
   assert.ok(/imgAlt|图片/.test(auditText), '自检应报出图片替代文本问题');
   assert.ok(/formLabel|标签/.test(auditText), '自检应报出表单标签问题');
+  assert.ok(/controlName|控件/.test(auditText), '自检应报出无名称控件问题');
 
   // 中文增强包
   await page.evaluate(() => window.InclusiveLayer.close());

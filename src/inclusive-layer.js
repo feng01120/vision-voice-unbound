@@ -8,7 +8,7 @@
 (function (global, IL) {
   'use strict';
 
-  IL.version = '0.3.1';
+  IL.version = '0.3.2';
   IL._instance = null;
 
   // 记录脚本自身地址，供中文增强包按相对路径加载

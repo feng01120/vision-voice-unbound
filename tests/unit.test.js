@@ -385,6 +385,24 @@ test('审计：跳过 aria-hidden 与 data-a11y-ignore 子树', () => {
   IL.destroy();
 });
 
+test('审计：aria-hidden 的图标文字不算控件名称', () => {
+  const { d, IL } = makeEnv([
+    '<!doctype html><html lang="zh-CN"><head><title>t</title></head><body><main>',
+    '<h1>搜索页</h1>',
+    '<button id="icon-only" type="button"><span aria-hidden="true">🔍</span></button>',
+    '<button id="named" type="button">搜索</button>',
+    '</main></body></html>'
+  ].join(''));
+  IL.init({});
+  const issues = IL.audit();
+  const control = issues.find((i) => i.rule === 'controlName');
+  assert.ok(control, '只有装饰图标的按钮应被报出无名称');
+  assert.strictEqual(control.count, 1, '不应把有文字的按钮算进去');
+  assert.ok(control.samples.some((s) => s.path.indexOf('button') !== -1), '报告应给出按钮位置');
+  assert.strictEqual(d.getElementById('named').textContent, '搜索');
+  IL.destroy();
+});
+
 test('配置持久化与恢复', async () => {
   const { w, d, IL } = makeEnv();
   IL.init({});

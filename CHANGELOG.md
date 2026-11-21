@@ -2,6 +2,21 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/) 与 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.3.2] - 2026-11-21
+
+修复页面自检的一处漏报：控件的可读名称不能把 `aria-hidden` 的装饰文本算进去。主包 214.5 KiB（gzip 56.9 KiB），中文包保持 172.2 KiB / 104.4 KiB gzip。
+
+### 修复
+
+- 自检 `accessibleName()` 原先把整个 `textContent` 当可读名称；演示页里 `<button><span aria-hidden="true">🔍</span></button>` 因此被当成“有名称”，第 4 个无障碍反例漏报。
+- 改为遍历文本节点，跳过 `aria-hidden="true"`、`data-a11y-ignore`、`.a11y-hide`、`.a11y-decor` 子树；`aria-label` / `aria-labelledby` / `title` 仍优先，`img[alt]` 与 `svg title` 也排除隐藏子树。报告里的示例文本同步不再显示纯装饰字符。
+
+### 测试
+
+- jsdom 38 项：新增“aria-hidden 的图标文字不算控件名称”；E2E 自检断言增加无名称控件。
+- 政务真实页 3 项、服务端 6 项、mock WS 与 Edge E2E 保持通过。
+- 主包 214.5 KiB / gzip 56.9 KiB；中文包 172.2 KiB / 104.4 KiB gzip。
+
 ## [0.3.1] - 2026-11-21
 
 把 v0.3.0 留下的四个短板补上：SPA 内容变化自动跟随、真实政务模板回归、移动端窄屏与触控目标、正文候选优先级。主包 213.6 KiB（gzip 56.6 KiB），中文包保持 172.2 KiB（gzip 104.4 KiB）。
@@ -28,7 +43,7 @@
 
 ### 测试
 
-- jsdom 单测 40 项：新增 SPA DOM 替换、`pushState` 路由、主容器 `hidden` 切换、脱离文档节点跳过。
+- jsdom 单测 37 项：新增 SPA DOM 替换、`pushState` 路由、主容器 `hidden` 切换、脱离文档节点跳过。
 - 政务真实页回归 3 项：中国政府网 UCAP、云南 TRS、短页保守回退；覆盖正文优先级、CSS 排除、便民入口、无 h1 页面标题、连读范围。
 - Edge E2E 增加 SPA 自动刷新断言与 390/320px 窄屏/触控目标/大字幕/字幕浮层布局断言；服务端 6 项、mock WS、真实模型链路保持通过。
 - 主包 213.6 KiB / gzip 56.6 KiB；中文包 172.2 KiB / 104.4 KiB gzip。

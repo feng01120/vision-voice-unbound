@@ -1,4 +1,4 @@
-/*! inclusive-layer v0.3.1 | MIT | 可嵌入网页的无障碍增强层：朗读、视觉辅助、页面自检，以及可插拔的本地实时字幕（浏览器识别 / sherpa-onnx / 标签页音频扩展）。零运行时依赖。 */
+/*! inclusive-layer v0.3.2 | MIT | 可嵌入网页的无障碍增强层：朗读、视觉辅助、页面自检，以及可插拔的本地实时字幕（浏览器识别 / sherpa-onnx / 标签页音频扩展）。零运行时依赖。 */
 
 /* ===== inline css ===== */
 (function (IL) {
@@ -16,7 +16,7 @@
 (function (global, IL) {
   'use strict';
 
-  IL.version = '0.3.1';
+  IL.version = '0.3.2';
   IL._instance = null;
 
   // 记录脚本自身地址，供中文增强包按相对路径加载
@@ -2484,8 +2484,31 @@
     return parts.join(' > ');
   }
 
+  function textWithoutHidden(el) {
+    var out = [];
+    var skip = function (node) {
+      if (!node || node.nodeType !== 1) return false;
+      if (node.getAttribute('aria-hidden') === 'true') return true;
+      if (node.getAttribute('data-a11y-ignore') !== null) return true;
+      var cls = ' ' + (node.className || '') + ' ';
+      return cls.indexOf(' a11y-hide ') !== -1 || cls.indexOf(' a11y-decor ') !== -1;
+    };
+    var walk = function (node) {
+      for (var child = node.firstChild; child; child = child.nextSibling) {
+        if (child.nodeType === 3) { out.push(child.nodeValue); continue; }
+        if (child.nodeType !== 1) continue;
+        if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(child.tagName)) continue;
+        if (skip(child)) continue;
+        walk(child);
+      }
+    };
+    walk(el);
+    return out.join('');
+  }
+
   function sample(el) {
-    var text = (el.getAttribute && (el.getAttribute('aria-label') || el.getAttribute('alt'))) || el.textContent || '';
+    var text = (el.getAttribute && (el.getAttribute('aria-label') || el.getAttribute('alt'))) || '';
+    if (!text) text = textWithoutHidden(el);
     text = text.replace(/\s+/g, ' ').trim().slice(0, 60);
     return { tag: el.tagName.toLowerCase(), path: pathOf(el), text: text };
   }
@@ -2498,12 +2521,12 @@
       if (ref) return (ref.textContent || '').trim();
     }
     if (el.getAttribute('title')) return el.getAttribute('title').trim();
-    var text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    var text = textWithoutHidden(el).replace(/\s+/g, ' ').trim();
     if (text) return text;
     var img = el.querySelector && el.querySelector('img[alt]');
-    if (img && img.getAttribute('alt').trim()) return img.getAttribute('alt').trim();
+    if (img && !img.closest('[aria-hidden="true"]') && img.getAttribute('alt').trim()) return img.getAttribute('alt').trim();
     var svgTitle = el.querySelector && el.querySelector('svg title');
-    if (svgTitle) return (svgTitle.textContent || '').trim();
+    if (svgTitle && !svgTitle.closest('[aria-hidden="true"]')) return (svgTitle.textContent || '').trim();
     return '';
   }
 

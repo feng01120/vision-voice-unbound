@@ -5,7 +5,7 @@
 一条脚本接入，样式封装在 Shadow DOM 里，不改造原网站；听障场景可以接浏览器自带识别、本机
 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 离线识别，或抓取标签页声音的浏览器扩展。
 
-> 当前版本 `0.3.1`。仓库在本地维护，尚未推送远端；接口与协议已用自动化测试固定。
+> 当前版本 `0.3.2`。仓库在本地维护，尚未推送远端；接口与协议已用自动化测试固定。
 
 ---
 
@@ -146,7 +146,7 @@ node scripts/build-zh.js      # 输出 dist/inclusive-layer-zh.js
 
 | 套件 | 覆盖 | 运行 |
 | --- | --- | --- |
-| jsdom 单测 40 项 | 初始化/销毁、面板焦点、预设复位、朗读切分与高亮还原、正文识别与政务容器、页面结构扫描与跳转、词级高亮 Range、大字幕、SPA 换页/隐藏切换与脱离节点、字幕临时/落定、拼音/简繁、SRT/VTT、Provider 切换与 auto 优先级、文本间距下限、审计跳过隐藏子树、持久化、hash、快捷键、中文包事件、分享链接隐私、重复句去重 | `npm run test:unit` |
+| jsdom 单测 38 项 | 初始化/销毁、面板焦点、预设复位、朗读切分与高亮还原、正文识别与政务容器、页面结构扫描与跳转、词级高亮 Range、大字幕、SPA 换页/隐藏切换与脱离节点、字幕临时/落定、拼音/简繁、SRT/VTT、Provider 切换与 auto 优先级、文本间距下限、审计跳过隐藏子树、持久化、hash、快捷键、中文包事件、分享链接隐私、重复句去重 | `npm run test:unit` |
 | 真实政务页 3 项 | 中国政府网 `#UCAP-CONTENT` 优先、云南 `TRS_Editor` 内嵌 CSS 排除、短页保守回退 | `npm run test:gov` |
 | 服务端单测 6 项 | Origin 白名单、说话人聚类上限、mock 引擎推进 | `python -m unittest discover -s server` |
 | 协议集成 | Node ↔ Python mock：ready/partial/final/说话人/stop | `npm run test:asr` |
@@ -201,7 +201,7 @@ scripts/        # 构建、中文数据、静态服务
 - 移动端已做 390×844 与 320×568 窄屏与触控目标自动化（面板/大字幕/字幕不横向溢出，目标最小边 ≥24px）；iOS Safari、
   Android 各厂商浏览器的语音与音频采集仍未做实机矩阵。
 - 扩展只适配 Chromium；Firefox 需要另一套 API 适配。
-- 主包因新增正文/结构/词级高亮/SPA 跟随增长到 213.6 KiB（gzip 56.6 KiB）；接受“稍大一点”以换取政务长页可用性。
+- 主包因新增正文/结构/词级高亮/SPA 跟随增长到 214.5 KiB（gzip 56.9 KiB）；接受“稍大一点”以换取政务长页可用性。
 
 ## 许可与参考
 

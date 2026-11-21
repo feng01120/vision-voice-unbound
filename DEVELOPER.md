@@ -150,7 +150,7 @@ MV3 链路：
 | 文件 | 作用 |
 | --- | --- |
 | `tests/helpers.js` | jsdom 环境、语音/媒体/权限桩、加载 dist |
-| `tests/unit.test.js` | 40 项行为测试（使用 dist，改源码后先 build） |
+| `tests/unit.test.js` | 38 项行为测试（使用 dist，改源码后先 build） |
 | `tests/gov-regression.test.js` | 3 项真实政务页回归：中国政府网 UCAP、云南 TRS、短页回退 |
 | `tests/fixtures/gov/` | 政务页静态快照与来源说明，不执行页面脚本 |
 | `server/test_units.py` | Origin、说话人上限、mock 推进 |

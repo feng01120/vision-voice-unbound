@@ -1,4 +1,4 @@
-/*! inclusive-layer-zh v0.3.1 | MIT | pinyin-pro + opencc-js 数据 */
+/*! inclusive-layer-zh v0.3.2 | MIT | pinyin-pro + opencc-js 数据 */
 /*!
  * inclusive-layer 中文增强包数据（自动生成，请勿手改）
  * 来源：pinyin-pro（MIT）、opencc-js（MIT）；生成脚本 scripts/gen-zh-data.js
