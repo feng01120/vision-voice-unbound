@@ -250,6 +250,7 @@
   letter-spacing: .02em;
   text-align: center;
   text-wrap: balance;
+  overflow-wrap: anywhere;
   pointer-events: none;
   z-index: 2147483000;
   box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
@@ -318,6 +319,7 @@
   gap: 8px;
   flex: 1;
   min-width: 0;
+  min-height: 30px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -532,8 +534,62 @@
 
 /* ---------- 响应式与动效偏好 ---------- */
 @media (max-width: 480px) {
-  .il-panel { width: calc(100vw - 16px); right: 8px; top: 8px; max-height: calc(100vh - 16px); }
-  .il-cap { width: calc(100vw - 16px); }
+  .il-panel {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-width: none;
+    top: 8px;
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    padding: 12px 10px;
+    border-radius: 12px;
+  }
+  .il-float-entry { right: 8px; bottom: 8px; min-height: 48px; padding: 8px 13px; }
+  .il-close { width: 44px; height: 44px; }
+  .il-cap {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+  .il-bigtext {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-width: none;
+    transform: none;
+    max-height: 38vh;
+    padding: 10px 12px;
+  }
+  .il-btn, .il-chip, .il-quick, .il-landmark { min-height: 40px; }
+  .il-nav-item { min-height: 44px; }
+  .il-nav-jump { min-height: 44px; }
+  .il-nav-play { width: 40px; height: 40px; }
+  .il-link-item { min-height: 40px; padding: 8px 2px; }
+  .il-nav-details summary { min-height: 40px; line-height: 40px; }
+  .il-switch { width: 48px; height: 30px; }
+  .il-switch-dot { top: 3px; left: 3px; width: 22px; height: 22px; }
+  .il-switch[aria-checked="true"] .il-switch-dot { left: 21px; }
+  .il-range input[type="range"] { height: 36px; }
+  .il-select select, .il-input { min-height: 42px; }
+  .il-cap-btn, .il-cap-drag { min-height: 36px; }
+}
+
+/* 触屏设备（含横屏平板）：按 WCAG 2.2 目标尺寸建议放大到 44px */
+@media (pointer: coarse) {
+  .il-btn, .il-chip, .il-quick, .il-landmark, .il-link-item { min-height: 44px; }
+  .il-nav-item { min-height: 48px; }
+  .il-nav-jump { min-height: 44px; }
+  .il-nav-play { width: 44px; height: 44px; }
+  .il-close { width: 44px; height: 44px; }
+  .il-switch { width: 48px; height: 32px; }
+  .il-switch-dot { top: 4px; left: 4px; width: 24px; height: 24px; }
+  .il-switch[aria-checked="true"] .il-switch-dot { left: 18px; }
+  .il-range input[type="range"] { height: 40px; }
+  .il-select select, .il-input { min-height: 44px; }
+  .il-cap-btn, .il-cap-drag { min-height: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

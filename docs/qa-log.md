@@ -109,3 +109,24 @@ node tests/e2e.test.mjs
 - **长时稳定性**：30 分钟以上连续字幕、内存增长、WS 重连风暴未做 soak test。
 
 这些会在后续版本补；当前文档不把“未测”写成“已支持”。
+
+---
+
+## v0.3.1：SPA、真实政务样本与移动端（40–49）
+
+| # | 证据 | 根因 | 修复 | 验证 |
+| --- | --- | --- | --- | --- |
+| 40 | 自动跟随完全没反应，控制台报 `self._check is not a function` | 定时器调用了不存在的私有方法，公开入口叫 `check()` | 定时器、`now()`、单测统一走 `check(manual, source)` | SPA 单测与 Edge E2E 自动刷新 |
+| 41 | 框架 `pushState` 换路由但 DOM 稍后渲染，只监听 `popstate` 会漏页 | History API 不派发 `popstate` | 初始化包装 `pushState/replaceState`，销毁按引用还原；变化后走同一防抖队列 | pushState 单测断言 `page:change.source=history` 与 URL 还原 |
+| 42 | 长页倒计时/广告改文本也会刷新导航，面板被刷花 | MutationObserver 把所有文本节点都当作相关变动 | 只认正文候选容器内部、候选/标题的新增与移除；跳过插件 Shadow UI、`aria-hidden`、`.a11y-hide` | SPA DOM 替换单测 + 代码审查 |
+| 43 | 中国政府网真实页选中了外层 `.content`，把面包屑算进正文；内层 `#UCAP-CONTENT` 反而落选 | 通用 `.content` 与政务容器同加 300 分，外层文本略多就赢 | 政务专用 token（`zoom/ucap-content/pages_content/trs_editor/...`）加 600 分，通用内容类仍 300 | 真实政务页回归断言 `div#UCAP-CONTENT` |
+| 44 | 云南 TRS 页正文长度含 1.2KB 排版 CSS，评分与范围提示被虚高 | jsdom 无 `innerText`，`textContent` 把 `<style>` 算进正文 | `textOf` 改 TreeWalker，排除 `script/style/noscript/template` 文本节点 | TRS 回归断言长度 400–900，CSS 不进朗读队列 |
+| 45 | SPA 换页后朗读继续念已删除的旧节点 | 队列只在收集时判断可见性，没有在每段/每 chunk 前检查文档存活 | `_next()`、`_speakNextChunk()`、词级 `_prepareWordHighlight()` 增加 `document.contains()` 守卫 | 脱离文档节点单测 |
+| 46 | 390px 窄屏下历史导航按钮只有 15px 高，面板/大字幕依赖 `translateX(-50%)` 容易溢出 | `.il-nav-jump` 无高度，浮层只有桌面居中规则；触控目标未随断点放大 | `il-nav-jump` 补 30px、移动端 44px；≤480px 面板和浮层改左右 8px 贴边、`100dvh` 限高；`pointer:coarse` 放大到 40–48px | Edge E2E 390×844 / 320×568：无横向溢出、最小目标边 ≥24px |
+| 47 | 移动 E2E 首次测到 `innerWidth=571`，等于没测到 390px；`isMobile:true` 下设备模拟把布局视口放大 | 测试参数与页面 viewport 期望不一致 | 改为 390×844、`deviceScaleFactor:1`、`hasTouch:true`、`isMobile:false`，直接按 CSS 视口断言 | E2E 输出 390 宽布局与浮层边界 |
+| 48 | 云南 TRS 页没有 `<h1>`，结构导航标题数为 0；补合成标题后取到 `document.title` 的“云南省生态环境厅-其他文件”，不含文章名 | 政务模板用 `div` 承载标题，`document.title` 是站点/栏目名 | 先按 `.article-title`、`.lzy-zn-tt`、`.wz-title` 等明确类名取 5–80 字文章标题，`document.title` 仅兜底；合成条目标 `synthetic`，工具栏显示“页面” | 政务回归断言 `headings[0].synthetic` 且匹配 `/关于印发/` |
+| 49 | SPA 用“两个已有 `main` 切换 `hidden`”换页时，URL 不变、无新增节点，面板不刷新 | MutationObserver 只观察 `childList`，不观察属性 | 对 `main` / `article` / `#UCAP-CONTENT` / `.TRS_Editor` 等主容器增加 `hidden`、`aria-hidden`、`class`、`style` 观察；通用 `.content` 的动画类名不触发 | 新增单测：切换 `hidden` 后 800ms 内发 `page:change` 且导航出现“第二页” |
+
+补充：`PageWatch` 的 `start()` 原先用 `observer` 是否存在做幂等，浏览器无 `MutationObserver` 时会重复挂监听；改为独立 `_started` 标记。`stop()` 同时清 timer、还原 history、断开 observer，重复 `init()` 不叠加监听。
+
+真实回归样本与来源写在 `tests/fixtures/gov/README.md`；测试只读取静态 HTML，不执行页面脚本、不访问网络。

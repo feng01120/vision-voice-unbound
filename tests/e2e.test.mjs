@@ -196,7 +196,119 @@ try {
   assert.strictEqual(state.initialized, true);
   assert.ok(state.zhPack, '中文包应已加载');
 
+  // SPA 跟随：pushState + 正文替换后，面板导航自动刷新
+  await page.evaluate(() => {
+    window.__ilPageChanges = [];
+    window.InclusiveLayer.on('page:change', (p) => window.__ilPageChanges.push(p));
+    window.InclusiveLayer.open();
+    const root = document.getElementById('inclusive-layer-host').shadowRoot;
+    root.querySelectorAll('.il-section').forEach((d) => { d.open = true; });
+  });
+  await page.evaluate(() => {
+    const main = document.querySelector('main');
+    main.innerHTML = '<h2>SPA 新页面标题</h2><p>路由切换后的新正文，用来验证导航自动跟随。</p>';
+    history.pushState({}, '', '/spa-new-page');
+  });
+  await page.waitForFunction(() => {
+    const host = document.getElementById('inclusive-layer-host');
+    const root = host && host.shadowRoot;
+    if (!root) return false;
+    return Array.from(root.querySelectorAll('.il-nav-text')).some((el) => el.textContent.indexOf('SPA 新页面标题') !== -1);
+  }, { timeout: 4000 });
+  const spa = await page.evaluate(() => ({
+    changes: window.__ilPageChanges,
+    manual: window.InclusiveLayer.refreshPage(),
+    scope: window.InclusiveLayer.describeContent()
+  }));
+  assert.ok(spa.changes.some((p) => /spa-new-page/.test(p.url)),
+    'pushState 换页应发出 page:change：' + JSON.stringify(spa.changes));
+  assert.strictEqual(spa.manual, true, '手动刷新应成功');
+
+  // 移动端窄屏 + 触控目标回归
+  const mobile = await browser.newPage();
+  await mobile.setViewport({ width: 390, height: 844, isMobile: false, hasTouch: true, deviceScaleFactor: 1 });
+  await mobile.goto(`http://127.0.0.1:${PAGE_PORT}/demo/`, { waitUntil: 'load' });
+  await mobile.waitForFunction(() => window.InclusiveLayer && window.InclusiveLayer._instance, { timeout: 8000 });
+  await mobile.evaluate(() => document.getElementById('a11yToggle').click());
+  await mobile.waitForFunction(() => {
+    const host = document.getElementById('inclusive-layer-host');
+    const p = host && host.shadowRoot && host.shadowRoot.querySelector('.il-panel');
+    return p && !p.hidden;
+  }, { timeout: 3000 });
+  await mobile.evaluate(() => {
+    const root = document.getElementById('inclusive-layer-host').shadowRoot;
+    root.querySelectorAll('.il-section').forEach((d) => { d.open = true; });
+    const inst = window.InclusiveLayer._instance;
+    inst.controllers.captions.attach();
+    inst.controllers.reader.setBigText(true);
+    inst.controllers.reader._showBigText('这是一段用于窄屏测试的大字幕，应该完整落在 390 像素视口内。');
+  });
+  await mobile.evaluate(() => {
+    window.__ilMeasureLayout = () => {
+      const root = document.getElementById('inclusive-layer-host').shadowRoot;
+      const panel = root.querySelector('.il-panel');
+      const pr = panel.getBoundingClientRect();
+      const targets = Array.from(root.querySelectorAll('button, select, input, summary'))
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return { el, r };
+        })
+        .filter((x) => x.r.width > 0 && x.r.height > 0 && x.r.top < innerHeight && x.r.bottom > 0);
+      const minTarget = targets.length ? Math.min.apply(null, targets.map((x) => Math.min(x.r.width, x.r.height))) : 0;
+      const smallTargets = targets
+        .filter((x) => Math.min(x.r.width, x.r.height) < 24)
+        .map((x) => ({
+          cls: x.el.className,
+          tag: x.el.tagName,
+          text: (x.el.textContent || '').trim().slice(0, 20),
+          w: Math.round(x.r.width * 10) / 10,
+          h: Math.round(x.r.height * 10) / 10
+        }));
+      const big = root.querySelector('.il-bigtext').getBoundingClientRect();
+      const capEl = root.querySelector('.il-cap');
+      const cap = capEl.getBoundingClientRect();
+      return {
+        viewport: innerWidth,
+        viewportHeight: innerHeight,
+        panel: { left: pr.left, right: pr.right, width: pr.width, height: pr.height, overflowX: panel.scrollWidth - panel.clientWidth },
+        minTarget,
+        smallTargets,
+        big: { left: big.left, right: big.right, width: big.width },
+        cap: { left: cap.left, right: cap.right, width: cap.width, overflowX: capEl.scrollWidth - capEl.clientWidth }
+      };
+    };
+  });
+  const layout = await mobile.evaluate(() => window.__ilMeasureLayout());
+  assert.ok(layout.panel.left >= 0 && layout.panel.right <= layout.viewport + 1,
+    '面板应完整落在窄屏视口内：' + JSON.stringify(layout.panel));
+  assert.ok(layout.panel.overflowX <= 1, '面板不应横向溢出：' + layout.panel.overflowX);
+  assert.ok(layout.panel.height <= 844, '面板高度不应超过视口：' + layout.panel.height);
+  assert.ok(layout.minTarget >= 24, '触控目标最小边应不小于 24px：' + layout.minTarget + ' viewport=' + layout.viewport + ' panel=' + JSON.stringify(layout.panel) + ' ' + JSON.stringify(layout.smallTargets));
+  assert.ok(layout.big.left >= 0 && layout.big.right <= layout.viewport + 1,
+    '大字幕应完整落在窄屏视口内：' + JSON.stringify(layout.big));
+  assert.ok(layout.cap.left >= 0 && layout.cap.right <= layout.viewport + 1,
+    '字幕浮层应完整落在窄屏视口内：' + JSON.stringify(layout.cap));
+  assert.ok(layout.cap.overflowX <= 1, '字幕浮层不应横向溢出：' + layout.cap.overflowX);
+
+  // 320px 极窄屏：网页字体/系统字体放大后仍要能完整落在视口内
+  await mobile.setViewport({ width: 320, height: 568, isMobile: false, hasTouch: true, deviceScaleFactor: 1 });
+  await new Promise((r) => setTimeout(r, 200));
+  const narrow = await mobile.evaluate(() => window.__ilMeasureLayout());
+  assert.strictEqual(narrow.viewport, 320, '应实际测到 320px 布局视口：' + narrow.viewport);
+  assert.ok(narrow.panel.left >= 0 && narrow.panel.right <= 321,
+    '320px 面板应完整落在视口内：' + JSON.stringify(narrow.panel));
+  assert.ok(narrow.panel.overflowX <= 1, '320px 面板不应横向溢出：' + narrow.panel.overflowX);
+  assert.ok(narrow.panel.height <= 568, '320px 面板高度不应超过视口：' + narrow.panel.height);
+  assert.ok(narrow.minTarget >= 24, '320px 触控目标最小边应不小于 24px：' + narrow.minTarget + ' ' + JSON.stringify(narrow.smallTargets));
+  assert.ok(narrow.big.left >= 0 && narrow.big.right <= 321,
+    '320px 大字幕应完整落在视口内：' + JSON.stringify(narrow.big));
+  assert.ok(narrow.cap.left >= 0 && narrow.cap.right <= 321,
+    '320px 字幕浮层应完整落在视口内：' + JSON.stringify(narrow.cap));
+  assert.ok(narrow.cap.overflowX <= 1, '320px 字幕浮层不应横向溢出：' + narrow.cap.overflowX);
+  await mobile.close();
+
   console.log('PASS E2E：单脚本 / Shadow DOM / 预设 / 自检 / 中文包 / 本地字幕全链路');
+  console.log('PASS E2E：SPA 跟随 / 390px + 320px 窄屏与触控目标');
   console.log('字幕样例：' + captionText.slice(0, 40));
 } finally {
   if (browser) await browser.close().catch(() => {});

@@ -17,10 +17,28 @@
   ].join(',');
 
   var CHROME = 'nav,header,footer,aside,[role="navigation"],[role="banner"],[role="contentinfo"],[role="complementary"]';
+  // 政务建站系统的专用正文容器，比通用的 .content 包裹层更可信
+  var GOV_TOKENS = /(^|\s)(zoom|ucap-content|pages_content|trs_editor|trs_editor_view|trs_ueditor|article_content|news_content|detail_content|wzcon|zwcontent|content_main)(\s|$)/i;
+  var cache = null;
 
   function textOf(el) {
     if (!el) return '';
-    var raw = typeof el.innerText === 'string' ? el.innerText : (el.textContent || '');
+    var raw = typeof el.innerText === 'string' ? el.innerText : '';
+    if (!raw && document.createTreeWalker) {
+      // jsdom / 老浏览器没有 innerText 时，用文本节点遍历并排除 script/style，
+      // 否则政务页 TRS_Editor 内嵌的排版 CSS 会被当成正文长度。
+      var walker = document.createTreeWalker(el, 4, null);
+      var parts = [];
+      var node;
+      while ((node = walker.nextNode())) {
+        var parent = node.parentNode;
+        var tag = parent && parent.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEMPLATE') continue;
+        parts.push(node.nodeValue || '');
+      }
+      raw = parts.join(' ');
+    }
+    if (!raw) raw = el.textContent || '';
     return raw.replace(/\s+/g, ' ').trim();
   }
 
@@ -52,9 +70,11 @@
     var paras = el.querySelectorAll('p,li,dd,blockquote').length;
     var heads = el.querySelectorAll('h1,h2,h3,h4,h5,h6').length;
     var base = text.length * (1 - linkRatio * 0.8) + paras * 70 + heads * 15;
+    var tokens = (el.id || '') + ' ' + (el.className || '');
     if (el.tagName === 'MAIN' || el.getAttribute('role') === 'main') base += 900;
     else if (el.tagName === 'ARTICLE') base += 700;
-    else if (/content|article|post|detail|news|zoom|gov|ucap|trs|pages|zw/i.test(el.id + ' ' + (el.className || ''))) base += 300;
+    else if (GOV_TOKENS.test(tokens)) base += 600;
+    else if (/content|article|post|detail|news|zoom|gov|ucap|trs|pages|zw/i.test(tokens)) base += 300;
     return { el: el, text: text, score: base, linkRatio: linkRatio, paras: paras };
   }
 
@@ -62,8 +82,14 @@
    * 返回 { el, detected, length, reason }。
    * detected=false 时 el=document.body，调用方可继续整页朗读。
    */
-  function findMain() {
+  function findMain(force) {
     var body = document.body;
+    var url = typeof location !== 'undefined' ? location.href : '';
+    if (!force && cache && cache.url === url && cache.body === body &&
+      (cache.result.el === body || document.contains(cache.result.el))) {
+      return cache.result;
+    }
+
     var best = null;
     var nodes = document.querySelectorAll(CANDIDATES);
     Array.prototype.forEach.call(nodes, function (el) {
@@ -74,19 +100,25 @@
       if (!best || s.score > best.score) best = s;
     });
 
+    var result;
     if (!best || best.score < 1000) {
-      return { el: body, detected: false, length: textOf(body).length, reason: 'fallback' };
+      result = { el: body, detected: false, length: textOf(body).length, reason: 'fallback' };
+    } else {
+      result = {
+        el: best.el,
+        detected: true,
+        length: best.text.length,
+        reason: best.el.tagName.toLowerCase() + (best.el.id ? '#' + best.el.id : '')
+      };
     }
-    return {
-      el: best.el,
-      detected: true,
-      length: best.text.length,
-      reason: best.el.tagName.toLowerCase() + (best.el.id ? '#' + best.el.id : '')
-    };
+    cache = { url: url, body: body, result: result };
+    return result;
   }
 
+  function invalidate() { cache = null; }
+
   function describe() {
-    var main = findMain();
+    var main = findMain(true);
     return {
       detected: main.detected,
       length: main.length,
@@ -100,5 +132,5 @@
     return isChrome(el);
   }
 
-  IL.content = { findMain: findMain, describe: describe, isSiteChrome: isSiteChrome, CHROME: CHROME };
+  IL.content = { findMain: findMain, describe: describe, isSiteChrome: isSiteChrome, CHROME: CHROME, CANDIDATES: CANDIDATES, invalidate: invalidate };
 })(window.InclusiveLayer = window.InclusiveLayer || {});

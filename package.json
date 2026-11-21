@@ -1,6 +1,6 @@
 {
   "name": "inclusive-layer",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "可嵌入网页的无障碍增强层：朗读、视觉辅助、页面自检，以及可插拔的本地实时字幕（浏览器识别 / sherpa-onnx / 标签页音频扩展）。零运行时依赖。",
   "main": "dist/inclusive-layer.js",
   "private": true,
@@ -11,8 +11,9 @@
     "gen:zh": "node scripts/gen-zh-data.js",
     "dev": "node scripts/build.js --watch",
     "serve": "node scripts/serve.js --port 8099",
-    "test": "node --test tests/unit.test.js && python -m unittest discover -s server -p \"test_*.py\"",
+    "test": "node --test tests/unit.test.js tests/gov-regression.test.js && python -m unittest discover -s server -p \"test_*.py\"",
     "test:unit": "node --test tests/unit.test.js",
+    "test:gov": "node --test tests/gov-regression.test.js",
     "test:server": "python -m unittest discover -s server -p \"test_*.py\"",
     "test:asr": "node tests/sherpa-mock.test.mjs",
     "test:asr:real": "node tests/sherpa-real.test.mjs",

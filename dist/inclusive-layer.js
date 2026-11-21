@@ -1,8 +1,8 @@
-/*! inclusive-layer v0.3.0 | MIT | 可嵌入网页的无障碍增强层：朗读、视觉辅助、页面自检，以及可插拔的本地实时字幕（浏览器识别 / sherpa-onnx / 标签页音频扩展）。零运行时依赖。 */
+/*! inclusive-layer v0.3.1 | MIT | 可嵌入网页的无障碍增强层：朗读、视觉辅助、页面自检，以及可插拔的本地实时字幕（浏览器识别 / sherpa-onnx / 标签页音频扩展）。零运行时依赖。 */
 
 /* ===== inline css ===== */
 (function (IL) {
-  IL.css = "/* inclusive-layer · Shadow DOM 内 UI 样式\n * 构建时会被内联进 dist/inclusive-layer.js（IL.css），因此只需一条脚本即可接入。\n */\n\n/* ---------- 悬浮入口 ---------- */\n.il-float-entry {\n  position: fixed;\n  right: 16px;\n  bottom: 16px;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  min-height: 48px;\n  padding: 10px 16px;\n  border-radius: 999px;\n  border: 2px solid #fff;\n  background: #0b57d0;\n  color: #fff;\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n  box-shadow: 0 6px 22px rgba(0, 0, 0, .32);\n  pointer-events: auto;\n  z-index: 2147483000;\n  font-family: system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n}\n.il-float-entry:hover { background: #0a4bb5; }\n.il-float-entry:focus-visible { outline: 3px solid #ffbf00; outline-offset: 3px; }\n.il-float-icon { font-size: 16px; line-height: 1; }\n\n/* ---------- 面板 ---------- */\n.il-panel {\n  position: fixed;\n  top: 12px;\n  right: 12px;\n  width: 368px;\n  max-width: calc(100vw - 24px);\n  max-height: calc(100vh - 24px);\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  background: #fff;\n  color: #1b1b1b;\n  border: 1px solid #dfe3e8;\n  border-radius: 14px;\n  box-shadow: 0 12px 40px rgba(0, 0, 0, .28);\n  padding: 14px;\n  box-sizing: border-box;\n  pointer-events: auto;\n  z-index: 2147483001;\n  font-family: system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n  font-size: 14px;\n  line-height: 1.6;\n  text-align: left;\n}\n\n.il-head { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }\n.il-head-text { flex: 1; min-width: 0; }\n.il-title { font-size: 16px; font-weight: 700; }\n.il-subtitle { font-size: 12px; color: #5f6368; margin-top: 2px; }\n.il-close {\n  flex: none;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  font-size: 20px;\n  line-height: 1;\n  border-radius: 50%;\n  border: 1px solid #c9ced6;\n  background: #fff;\n  color: #1b1b1b;\n  cursor: pointer;\n}\n.il-close:hover { background: #f1f3f4; }\n\n/* ---------- 折叠分组 ---------- */\n.il-section {\n  border: 1px solid #e3e6ea;\n  border-radius: 12px;\n  margin: 8px 0;\n  padding: 0 10px 10px;\n  background: #fbfcfd;\n}\n.il-section-title {\n  cursor: pointer;\n  list-style: none;\n  font-size: 13px;\n  font-weight: 700;\n  color: #0b57d0;\n  padding: 10px 2px;\n  margin: 0;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  min-height: 40px;\n  box-sizing: border-box;\n}\n.il-section-title::-webkit-details-marker { display: none; }\n.il-section-title::after { content: '⌄'; font-size: 14px; color: #5f6368; }\n.il-section[open] .il-section-title::after { content: '⌃'; }\n.il-section-body { padding-top: 2px; }\n\n/* ---------- 通用控件 ---------- */\n.il-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }\n\n.il-btn {\n  appearance: none;\n  min-height: 36px;\n  padding: 7px 12px;\n  border: 1px solid #0b57d0;\n  border-radius: 8px;\n  background: #fff;\n  color: #0b57d0;\n  font-size: 13px;\n  font-weight: 500;\n  cursor: pointer;\n  pointer-events: auto;\n  font-family: inherit;\n}\n.il-btn:hover { background: #e8f0fe; }\n.il-btn:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n.il-btn-primary { background: #0b57d0; color: #fff; }\n.il-btn-primary:hover { background: #0a4bb5; }\n\n.il-chips { display: flex; flex-wrap: wrap; gap: 6px; }\n.il-chip {\n  min-height: 32px;\n  padding: 5px 10px;\n  border-radius: 999px;\n  border: 1px solid #c9ced6;\n  background: #fff;\n  color: #1b1b1b;\n  font-size: 12px;\n  cursor: pointer;\n  font-family: inherit;\n}\n.il-chip.is-active { background: #0b57d0; border-color: #0b57d0; color: #fff; }\n.il-chip:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n\n.il-toggle { display: flex; align-items: center; gap: 10px; margin: 6px 0; min-height: 40px; }\n.il-switch {\n  flex: none;\n  width: 44px;\n  height: 26px;\n  border-radius: 999px;\n  border: 1px solid #9aa0a6;\n  background: #e8eaed;\n  position: relative;\n  cursor: pointer;\n  padding: 0;\n}\n.il-switch[aria-checked=\"true\"] { background: #0b57d0; border-color: #0b57d0; }\n.il-switch-dot {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, .3);\n  transition: left .15s ease;\n}\n.il-switch[aria-checked=\"true\"] .il-switch-dot { left: 20px; }\n.il-switch:focus-visible { outline: 3px solid #ffbf00; outline-offset: 2px; }\n.il-toggle-label { font-size: 13px; }\n\n.il-range { display: block; margin: 10px 0; }\n.il-range-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }\n.il-range-label { font-size: 13px; }\n.il-range-value { font-size: 12px; color: #5f6368; font-variant-numeric: tabular-nums; }\n.il-range input[type=\"range\"] { width: 100%; accent-color: #0b57d0; height: 28px; }\n.il-range input[type=\"range\"]:focus-visible { outline: 3px solid #ffbf00; outline-offset: 2px; }\n\n.il-select, .il-field { display: block; margin: 10px 0; }\n.il-select-label, .il-field-label { display: block; font-size: 13px; margin-bottom: 4px; }\n.il-select select, .il-input {\n  width: 100%;\n  min-height: 36px;\n  padding: 7px 8px;\n  border: 1px solid #c9ced6;\n  border-radius: 8px;\n  background: #fff;\n  color: #1b1b1b;\n  font-size: 13px;\n  font-family: inherit;\n  box-sizing: border-box;\n}\n.il-select select:focus-visible, .il-input:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n\n.il-zoom-row { align-items: center; }\n.il-zoom-value { min-width: 56px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }\n\n.il-hint { font-size: 12px; color: #5f6368; margin: 6px 0; line-height: 1.6; }\n.il-notice {\n  font-size: 12px;\n  color: #5f6368;\n  background: #f1f3f4;\n  border-left: 3px solid #f9ab00;\n  border-radius: 6px;\n  padding: 8px;\n  margin: 8px 0;\n  line-height: 1.6;\n}\n.il-progress { font-size: 12px; color: #0b57d0; min-height: 18px; margin: 4px 0; font-variant-numeric: tabular-nums; }\n.il-help-text { font-size: 12px; color: #3c4043; line-height: 1.7; margin: 8px 0; }\n.il-version { font-size: 11px; color: #80868b; margin-top: 8px; }\n\n.il-kbd {\n  display: inline-block;\n  min-width: 56px;\n  padding: 2px 6px;\n  border: 1px solid #c9ced6;\n  border-bottom-width: 2px;\n  border-radius: 6px;\n  background: #fff;\n  font-size: 11px;\n  font-family: ui-monospace, Menlo, Consolas, monospace;\n  text-align: center;\n  color: #3c4043;\n}\n.il-shortcuts { margin: 6px 0; }\n.il-shortcut-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }\n.il-shortcut-label { font-size: 12px; color: #3c4043; }\n\n/* ---------- 页面自检 ---------- */\n.il-audit { margin-top: 8px; }\n.il-audit-summary { font-size: 12px; font-weight: 600; color: #b06000; margin: 8px 0; }\n.il-ok { font-size: 12px; color: #137333; margin: 8px 0; }\n.il-audit-list { max-height: 240px; overflow-y: auto; border-top: 1px solid #eceff1; }\n.il-audit-item { padding: 8px 0; border-bottom: 1px solid #eceff1; }\n.il-audit-title { font-size: 12px; font-weight: 600; }\n.il-audit-sample { font-size: 11px; color: #5f6368; margin-top: 2px; word-break: break-all; }\n\n/* ---------- 大字幕（朗读跟随） ---------- */\n.il-bigtext {\n  position: fixed;\n  top: 14px;\n  left: 50%;\n  transform: translateX(-50%);\n  width: min(880px, 92vw);\n  max-height: 34vh;\n  overflow: hidden;\n  box-sizing: border-box;\n  padding: 12px 18px;\n  border-radius: 14px;\n  background: rgba(17, 17, 17, .92);\n  color: #fff;\n  font-weight: 700;\n  line-height: 1.4;\n  letter-spacing: .02em;\n  text-align: center;\n  text-wrap: balance;\n  pointer-events: none;\n  z-index: 2147483000;\n  box-shadow: 0 8px 28px rgba(0, 0, 0, .35);\n}\n.il-bigtext[hidden] { display: none; }\n\n/* ---------- 页面结构导航 ---------- */\n.il-structure-summary { font-size: 12px; color: #5f6368; margin: 6px 0; line-height: 1.6; }\n.il-quick-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }\n.il-quick-label { font-size: 12px; font-weight: 700; color: #b06000; }\n.il-quick {\n  min-height: 32px;\n  padding: 4px 9px;\n  border: 1px solid #b06000;\n  border-radius: 999px;\n  background: #fff7e0;\n  color: #7a4300;\n  font-size: 12px;\n  font-weight: 600;\n  cursor: pointer;\n  font-family: inherit;\n}\n.il-quick:hover { background: #ffe8ad; }\n.il-quick:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n.il-structure-actions { margin: 6px 0 8px; }\n.il-nav-list {\n  max-height: 230px;\n  overflow-y: auto;\n  border-top: 1px solid #eceff1;\n  border-bottom: 1px solid #eceff1;\n  margin: 6px 0;\n}\n.il-nav-item {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  min-height: 34px;\n  padding: 3px 0;\n  border: 0;\n  border-bottom: 1px solid #f1f3f4;\n  background: transparent;\n  color: #1b1b1b;\n  text-align: left;\n  cursor: pointer;\n  font-family: inherit;\n  font-size: 12px;\n}\n.il-nav-item:hover { background: #e8f0fe; }\n.il-nav-item:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n.il-nav-level {\n  flex: none;\n  min-width: 30px;\n  padding: 1px 5px;\n  border-radius: 4px;\n  background: #e8f0fe;\n  color: #0b57d0;\n  font-size: 10px;\n  font-weight: 700;\n  text-align: center;\n}\n.il-nav-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.il-nav-jump {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex: 1;\n  min-width: 0;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: #1b1b1b;\n  text-align: left;\n  cursor: pointer;\n  font-family: inherit;\n  font-size: 12px;\n}\n.il-nav-jump:hover { color: #0b57d0; }\n.il-nav-jump:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n.il-nav-play {\n  flex: none;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 1px solid #c9ced6;\n  border-radius: 6px;\n  background: #fff;\n  color: #0b57d0;\n  cursor: pointer;\n  font-size: 12px;\n  line-height: 1;\n}\n.il-nav-play:hover { background: #e8f0fe; }\n.il-nav-play:focus-visible { outline: 2px solid #ffbf00; outline-offset: 1px; }\n.il-landmarks { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }\n.il-landmark {\n  min-height: 30px;\n  padding: 4px 8px;\n  border: 1px solid #c9ced6;\n  border-radius: 999px;\n  background: #fff;\n  color: #1b1b1b;\n  font-size: 11px;\n  cursor: pointer;\n  font-family: inherit;\n}\n.il-landmark:hover { background: #e8f0fe; }\n.il-landmark:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n.il-nav-details { margin: 6px 0; }\n.il-nav-details summary { cursor: pointer; font-size: 12px; color: #0b57d0; min-height: 30px; line-height: 30px; }\n.il-link-list { max-height: 180px; overflow-y: auto; }\n.il-link-item { display: block; width: 100%; border: 0; background: transparent; text-align: left; font-size: 12px; padding: 4px 0; color: #1b1b1b; cursor: pointer; font-family: inherit; }\n.il-link-item:hover { background: #e8f0fe; }\n.il-link-item:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n\n/* ---------- 实时字幕浮层 ---------- */\n.il-cap {\n  position: fixed;\n  left: 50%;\n  transform: translateX(-50%);\n  width: min(760px, 94vw);\n  background: rgba(17, 17, 17, .92);\n  color: #fff;\n  border-radius: 14px;\n  padding: 8px 12px 10px;\n  box-sizing: border-box;\n  pointer-events: auto;\n  z-index: 2147483002;\n  font-family: system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n  text-align: left;\n  box-shadow: 0 8px 28px rgba(0, 0, 0, .35);\n}\n.il-cap[data-position=\"bottom\"] { bottom: 16px; }\n.il-cap[data-position=\"top\"] { top: 16px; }\n\n.il-cap-bar {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin-bottom: 6px;\n  min-height: 32px;\n}\n.il-cap-drag {\n  width: 32px;\n  height: 28px;\n  border: 1px solid rgba(255, 255, 255, .25);\n  background: rgba(255, 255, 255, .08);\n  color: #fff;\n  border-radius: 6px;\n  cursor: grab;\n  font-size: 14px;\n  line-height: 1;\n  padding: 0;\n}\n.il-cap-btn {\n  min-height: 28px;\n  padding: 4px 9px;\n  border: 1px solid rgba(255, 255, 255, .35);\n  background: transparent;\n  color: #fff;\n  border-radius: 6px;\n  font-size: 12px;\n  cursor: pointer;\n  font-family: inherit;\n}\n.il-cap-btn:hover { background: rgba(255, 255, 255, .16); }\n.il-cap-btn:focus-visible, .il-cap-drag:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n\n.il-cap-notice {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  color: #ffe08a;\n  background: rgba(255, 255, 255, .06);\n  border-radius: 6px;\n  padding: 6px 8px;\n  margin: 4px 0 6px;\n}\n.il-cap-notice[hidden] { display: none; }\n\n.il-cap-list {\n  max-height: 180px;\n  overflow-y: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  line-height: 1.6;\n  scrollbar-width: thin;\n}\n.il-cap[data-mode=\"latest\"] .il-cap-list { max-height: 120px; }\n\n.il-cap-final { font-weight: 600; }\n.il-cap-interim { color: rgba(255, 255, 255, .75); font-style: italic; }\n.il-cap-empty { font-size: 12px; color: rgba(255, 255, 255, .6); padding: 4px 0; }\n.il-cap-empty[hidden] { display: none; }\n\n.il-cap-speaker {\n  display: inline-block;\n  margin-right: 6px;\n  padding: 1px 7px;\n  border-radius: 999px;\n  border: 0;\n  font-size: .72em;\n  font-weight: 600;\n  color: #fff;\n  cursor: pointer;\n  vertical-align: baseline;\n  font-family: inherit;\n}\n.il-cap-speaker.is-repeat { opacity: .62; }\n.il-cap-speaker:focus-visible { outline: 2px solid #ffbf00; outline-offset: 1px; }\n.spk0 { background: #1a73e8; }\n.spk1 { background: #188038; }\n.spk2 { background: #b06000; }\n.spk3 { background: #8430ce; }\n.spk4 { background: #c5221f; }\n.spk5 { background: #007b83; }\n\n.il-cap-text ruby { ruby-position: over; }\n.il-cap-text rt { font-size: .52em; color: #ffe08a; font-weight: 400; }\n\n.il-cap[data-size=\"sm\"] .il-cap-list { font-size: 14px; }\n.il-cap[data-size=\"md\"] .il-cap-list { font-size: 16px; }\n.il-cap[data-size=\"lg\"] .il-cap-list { font-size: 19px; }\n.il-cap[data-size=\"xl\"] .il-cap-list { font-size: 23px; }\n\n.il-sr-only {\n  position: absolute !important;\n  width: 1px; height: 1px;\n  padding: 0; margin: -1px;\n  overflow: hidden;\n  clip: rect(0 0 0 0);\n  white-space: nowrap;\n  border: 0;\n}\n\n/* ---------- 追踪层（十字准线 / 大指针 / 阅读尺） ---------- */\n.il-tracker { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }\n.il-line-h { position: absolute; left: 0; right: 0; height: 2px; background: rgba(11, 87, 208, .45); }\n.il-line-v { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(11, 87, 208, .45); }\n.il-cursor-dot {\n  position: absolute;\n  width: 30px;\n  height: 30px;\n  border: 3px solid #0b57d0;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  box-shadow: 0 0 0 2px rgba(255, 255, 255, .8);\n  background: rgba(11, 87, 208, .12);\n}\n.il-ruler {\n  position: fixed;\n  left: 0;\n  right: 0;\n  background: rgba(255, 214, 0, .32);\n  border-top: 1px solid rgba(0, 0, 0, .18);\n  border-bottom: 1px solid rgba(0, 0, 0, .18);\n  pointer-events: none;\n}\n\n/* ---------- Toast ---------- */\n.il-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 92px;\n  transform: translateX(-50%) translateY(8px);\n  max-width: 80vw;\n  background: rgba(32, 33, 36, .95);\n  color: #fff;\n  font-size: 13px;\n  padding: 8px 14px;\n  border-radius: 10px;\n  opacity: 0;\n  transition: opacity .22s, transform .22s;\n  pointer-events: none;\n  z-index: 2147483003;\n}\n.il-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }\n\n/* ---------- 响应式与动效偏好 ---------- */\n@media (max-width: 480px) {\n  .il-panel { width: calc(100vw - 16px); right: 8px; top: 8px; max-height: calc(100vh - 16px); }\n  .il-cap { width: calc(100vw - 16px); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .il-switch-dot, .il-toast { transition: none; }\n}\n";
+  IL.css = "/* inclusive-layer · Shadow DOM 内 UI 样式\n * 构建时会被内联进 dist/inclusive-layer.js（IL.css），因此只需一条脚本即可接入。\n */\n\n/* ---------- 悬浮入口 ---------- */\n.il-float-entry {\n  position: fixed;\n  right: 16px;\n  bottom: 16px;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  min-height: 48px;\n  padding: 10px 16px;\n  border-radius: 999px;\n  border: 2px solid #fff;\n  background: #0b57d0;\n  color: #fff;\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n  box-shadow: 0 6px 22px rgba(0, 0, 0, .32);\n  pointer-events: auto;\n  z-index: 2147483000;\n  font-family: system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n}\n.il-float-entry:hover { background: #0a4bb5; }\n.il-float-entry:focus-visible { outline: 3px solid #ffbf00; outline-offset: 3px; }\n.il-float-icon { font-size: 16px; line-height: 1; }\n\n/* ---------- 面板 ---------- */\n.il-panel {\n  position: fixed;\n  top: 12px;\n  right: 12px;\n  width: 368px;\n  max-width: calc(100vw - 24px);\n  max-height: calc(100vh - 24px);\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  background: #fff;\n  color: #1b1b1b;\n  border: 1px solid #dfe3e8;\n  border-radius: 14px;\n  box-shadow: 0 12px 40px rgba(0, 0, 0, .28);\n  padding: 14px;\n  box-sizing: border-box;\n  pointer-events: auto;\n  z-index: 2147483001;\n  font-family: system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n  font-size: 14px;\n  line-height: 1.6;\n  text-align: left;\n}\n\n.il-head { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }\n.il-head-text { flex: 1; min-width: 0; }\n.il-title { font-size: 16px; font-weight: 700; }\n.il-subtitle { font-size: 12px; color: #5f6368; margin-top: 2px; }\n.il-close {\n  flex: none;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  font-size: 20px;\n  line-height: 1;\n  border-radius: 50%;\n  border: 1px solid #c9ced6;\n  background: #fff;\n  color: #1b1b1b;\n  cursor: pointer;\n}\n.il-close:hover { background: #f1f3f4; }\n\n/* ---------- 折叠分组 ---------- */\n.il-section {\n  border: 1px solid #e3e6ea;\n  border-radius: 12px;\n  margin: 8px 0;\n  padding: 0 10px 10px;\n  background: #fbfcfd;\n}\n.il-section-title {\n  cursor: pointer;\n  list-style: none;\n  font-size: 13px;\n  font-weight: 700;\n  color: #0b57d0;\n  padding: 10px 2px;\n  margin: 0;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  min-height: 40px;\n  box-sizing: border-box;\n}\n.il-section-title::-webkit-details-marker { display: none; }\n.il-section-title::after { content: '⌄'; font-size: 14px; color: #5f6368; }\n.il-section[open] .il-section-title::after { content: '⌃'; }\n.il-section-body { padding-top: 2px; }\n\n/* ---------- 通用控件 ---------- */\n.il-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }\n\n.il-btn {\n  appearance: none;\n  min-height: 36px;\n  padding: 7px 12px;\n  border: 1px solid #0b57d0;\n  border-radius: 8px;\n  background: #fff;\n  color: #0b57d0;\n  font-size: 13px;\n  font-weight: 500;\n  cursor: pointer;\n  pointer-events: auto;\n  font-family: inherit;\n}\n.il-btn:hover { background: #e8f0fe; }\n.il-btn:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n.il-btn-primary { background: #0b57d0; color: #fff; }\n.il-btn-primary:hover { background: #0a4bb5; }\n\n.il-chips { display: flex; flex-wrap: wrap; gap: 6px; }\n.il-chip {\n  min-height: 32px;\n  padding: 5px 10px;\n  border-radius: 999px;\n  border: 1px solid #c9ced6;\n  background: #fff;\n  color: #1b1b1b;\n  font-size: 12px;\n  cursor: pointer;\n  font-family: inherit;\n}\n.il-chip.is-active { background: #0b57d0; border-color: #0b57d0; color: #fff; }\n.il-chip:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n\n.il-toggle { display: flex; align-items: center; gap: 10px; margin: 6px 0; min-height: 40px; }\n.il-switch {\n  flex: none;\n  width: 44px;\n  height: 26px;\n  border-radius: 999px;\n  border: 1px solid #9aa0a6;\n  background: #e8eaed;\n  position: relative;\n  cursor: pointer;\n  padding: 0;\n}\n.il-switch[aria-checked=\"true\"] { background: #0b57d0; border-color: #0b57d0; }\n.il-switch-dot {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, .3);\n  transition: left .15s ease;\n}\n.il-switch[aria-checked=\"true\"] .il-switch-dot { left: 20px; }\n.il-switch:focus-visible { outline: 3px solid #ffbf00; outline-offset: 2px; }\n.il-toggle-label { font-size: 13px; }\n\n.il-range { display: block; margin: 10px 0; }\n.il-range-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }\n.il-range-label { font-size: 13px; }\n.il-range-value { font-size: 12px; color: #5f6368; font-variant-numeric: tabular-nums; }\n.il-range input[type=\"range\"] { width: 100%; accent-color: #0b57d0; height: 28px; }\n.il-range input[type=\"range\"]:focus-visible { outline: 3px solid #ffbf00; outline-offset: 2px; }\n\n.il-select, .il-field { display: block; margin: 10px 0; }\n.il-select-label, .il-field-label { display: block; font-size: 13px; margin-bottom: 4px; }\n.il-select select, .il-input {\n  width: 100%;\n  min-height: 36px;\n  padding: 7px 8px;\n  border: 1px solid #c9ced6;\n  border-radius: 8px;\n  background: #fff;\n  color: #1b1b1b;\n  font-size: 13px;\n  font-family: inherit;\n  box-sizing: border-box;\n}\n.il-select select:focus-visible, .il-input:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n\n.il-zoom-row { align-items: center; }\n.il-zoom-value { min-width: 56px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }\n\n.il-hint { font-size: 12px; color: #5f6368; margin: 6px 0; line-height: 1.6; }\n.il-notice {\n  font-size: 12px;\n  color: #5f6368;\n  background: #f1f3f4;\n  border-left: 3px solid #f9ab00;\n  border-radius: 6px;\n  padding: 8px;\n  margin: 8px 0;\n  line-height: 1.6;\n}\n.il-progress { font-size: 12px; color: #0b57d0; min-height: 18px; margin: 4px 0; font-variant-numeric: tabular-nums; }\n.il-help-text { font-size: 12px; color: #3c4043; line-height: 1.7; margin: 8px 0; }\n.il-version { font-size: 11px; color: #80868b; margin-top: 8px; }\n\n.il-kbd {\n  display: inline-block;\n  min-width: 56px;\n  padding: 2px 6px;\n  border: 1px solid #c9ced6;\n  border-bottom-width: 2px;\n  border-radius: 6px;\n  background: #fff;\n  font-size: 11px;\n  font-family: ui-monospace, Menlo, Consolas, monospace;\n  text-align: center;\n  color: #3c4043;\n}\n.il-shortcuts { margin: 6px 0; }\n.il-shortcut-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }\n.il-shortcut-label { font-size: 12px; color: #3c4043; }\n\n/* ---------- 页面自检 ---------- */\n.il-audit { margin-top: 8px; }\n.il-audit-summary { font-size: 12px; font-weight: 600; color: #b06000; margin: 8px 0; }\n.il-ok { font-size: 12px; color: #137333; margin: 8px 0; }\n.il-audit-list { max-height: 240px; overflow-y: auto; border-top: 1px solid #eceff1; }\n.il-audit-item { padding: 8px 0; border-bottom: 1px solid #eceff1; }\n.il-audit-title { font-size: 12px; font-weight: 600; }\n.il-audit-sample { font-size: 11px; color: #5f6368; margin-top: 2px; word-break: break-all; }\n\n/* ---------- 大字幕（朗读跟随） ---------- */\n.il-bigtext {\n  position: fixed;\n  top: 14px;\n  left: 50%;\n  transform: translateX(-50%);\n  width: min(880px, 92vw);\n  max-height: 34vh;\n  overflow: hidden;\n  box-sizing: border-box;\n  padding: 12px 18px;\n  border-radius: 14px;\n  background: rgba(17, 17, 17, .92);\n  color: #fff;\n  font-weight: 700;\n  line-height: 1.4;\n  letter-spacing: .02em;\n  text-align: center;\n  text-wrap: balance;\n  overflow-wrap: anywhere;\n  pointer-events: none;\n  z-index: 2147483000;\n  box-shadow: 0 8px 28px rgba(0, 0, 0, .35);\n}\n.il-bigtext[hidden] { display: none; }\n\n/* ---------- 页面结构导航 ---------- */\n.il-structure-summary { font-size: 12px; color: #5f6368; margin: 6px 0; line-height: 1.6; }\n.il-quick-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }\n.il-quick-label { font-size: 12px; font-weight: 700; color: #b06000; }\n.il-quick {\n  min-height: 32px;\n  padding: 4px 9px;\n  border: 1px solid #b06000;\n  border-radius: 999px;\n  background: #fff7e0;\n  color: #7a4300;\n  font-size: 12px;\n  font-weight: 600;\n  cursor: pointer;\n  font-family: inherit;\n}\n.il-quick:hover { background: #ffe8ad; }\n.il-quick:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n.il-structure-actions { margin: 6px 0 8px; }\n.il-nav-list {\n  max-height: 230px;\n  overflow-y: auto;\n  border-top: 1px solid #eceff1;\n  border-bottom: 1px solid #eceff1;\n  margin: 6px 0;\n}\n.il-nav-item {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  min-height: 34px;\n  padding: 3px 0;\n  border: 0;\n  border-bottom: 1px solid #f1f3f4;\n  background: transparent;\n  color: #1b1b1b;\n  text-align: left;\n  cursor: pointer;\n  font-family: inherit;\n  font-size: 12px;\n}\n.il-nav-item:hover { background: #e8f0fe; }\n.il-nav-item:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n.il-nav-level {\n  flex: none;\n  min-width: 30px;\n  padding: 1px 5px;\n  border-radius: 4px;\n  background: #e8f0fe;\n  color: #0b57d0;\n  font-size: 10px;\n  font-weight: 700;\n  text-align: center;\n}\n.il-nav-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.il-nav-jump {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex: 1;\n  min-width: 0;\n  min-height: 30px;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: #1b1b1b;\n  text-align: left;\n  cursor: pointer;\n  font-family: inherit;\n  font-size: 12px;\n}\n.il-nav-jump:hover { color: #0b57d0; }\n.il-nav-jump:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n.il-nav-play {\n  flex: none;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 1px solid #c9ced6;\n  border-radius: 6px;\n  background: #fff;\n  color: #0b57d0;\n  cursor: pointer;\n  font-size: 12px;\n  line-height: 1;\n}\n.il-nav-play:hover { background: #e8f0fe; }\n.il-nav-play:focus-visible { outline: 2px solid #ffbf00; outline-offset: 1px; }\n.il-landmarks { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }\n.il-landmark {\n  min-height: 30px;\n  padding: 4px 8px;\n  border: 1px solid #c9ced6;\n  border-radius: 999px;\n  background: #fff;\n  color: #1b1b1b;\n  font-size: 11px;\n  cursor: pointer;\n  font-family: inherit;\n}\n.il-landmark:hover { background: #e8f0fe; }\n.il-landmark:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n.il-nav-details { margin: 6px 0; }\n.il-nav-details summary { cursor: pointer; font-size: 12px; color: #0b57d0; min-height: 30px; line-height: 30px; }\n.il-link-list { max-height: 180px; overflow-y: auto; }\n.il-link-item { display: block; width: 100%; border: 0; background: transparent; text-align: left; font-size: 12px; padding: 4px 0; color: #1b1b1b; cursor: pointer; font-family: inherit; }\n.il-link-item:hover { background: #e8f0fe; }\n.il-link-item:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n\n/* ---------- 实时字幕浮层 ---------- */\n.il-cap {\n  position: fixed;\n  left: 50%;\n  transform: translateX(-50%);\n  width: min(760px, 94vw);\n  background: rgba(17, 17, 17, .92);\n  color: #fff;\n  border-radius: 14px;\n  padding: 8px 12px 10px;\n  box-sizing: border-box;\n  pointer-events: auto;\n  z-index: 2147483002;\n  font-family: system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n  text-align: left;\n  box-shadow: 0 8px 28px rgba(0, 0, 0, .35);\n}\n.il-cap[data-position=\"bottom\"] { bottom: 16px; }\n.il-cap[data-position=\"top\"] { top: 16px; }\n\n.il-cap-bar {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin-bottom: 6px;\n  min-height: 32px;\n}\n.il-cap-drag {\n  width: 32px;\n  height: 28px;\n  border: 1px solid rgba(255, 255, 255, .25);\n  background: rgba(255, 255, 255, .08);\n  color: #fff;\n  border-radius: 6px;\n  cursor: grab;\n  font-size: 14px;\n  line-height: 1;\n  padding: 0;\n}\n.il-cap-btn {\n  min-height: 28px;\n  padding: 4px 9px;\n  border: 1px solid rgba(255, 255, 255, .35);\n  background: transparent;\n  color: #fff;\n  border-radius: 6px;\n  font-size: 12px;\n  cursor: pointer;\n  font-family: inherit;\n}\n.il-cap-btn:hover { background: rgba(255, 255, 255, .16); }\n.il-cap-btn:focus-visible, .il-cap-drag:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n\n.il-cap-notice {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  color: #ffe08a;\n  background: rgba(255, 255, 255, .06);\n  border-radius: 6px;\n  padding: 6px 8px;\n  margin: 4px 0 6px;\n}\n.il-cap-notice[hidden] { display: none; }\n\n.il-cap-list {\n  max-height: 180px;\n  overflow-y: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  line-height: 1.6;\n  scrollbar-width: thin;\n}\n.il-cap[data-mode=\"latest\"] .il-cap-list { max-height: 120px; }\n\n.il-cap-final { font-weight: 600; }\n.il-cap-interim { color: rgba(255, 255, 255, .75); font-style: italic; }\n.il-cap-empty { font-size: 12px; color: rgba(255, 255, 255, .6); padding: 4px 0; }\n.il-cap-empty[hidden] { display: none; }\n\n.il-cap-speaker {\n  display: inline-block;\n  margin-right: 6px;\n  padding: 1px 7px;\n  border-radius: 999px;\n  border: 0;\n  font-size: .72em;\n  font-weight: 600;\n  color: #fff;\n  cursor: pointer;\n  vertical-align: baseline;\n  font-family: inherit;\n}\n.il-cap-speaker.is-repeat { opacity: .62; }\n.il-cap-speaker:focus-visible { outline: 2px solid #ffbf00; outline-offset: 1px; }\n.spk0 { background: #1a73e8; }\n.spk1 { background: #188038; }\n.spk2 { background: #b06000; }\n.spk3 { background: #8430ce; }\n.spk4 { background: #c5221f; }\n.spk5 { background: #007b83; }\n\n.il-cap-text ruby { ruby-position: over; }\n.il-cap-text rt { font-size: .52em; color: #ffe08a; font-weight: 400; }\n\n.il-cap[data-size=\"sm\"] .il-cap-list { font-size: 14px; }\n.il-cap[data-size=\"md\"] .il-cap-list { font-size: 16px; }\n.il-cap[data-size=\"lg\"] .il-cap-list { font-size: 19px; }\n.il-cap[data-size=\"xl\"] .il-cap-list { font-size: 23px; }\n\n.il-sr-only {\n  position: absolute !important;\n  width: 1px; height: 1px;\n  padding: 0; margin: -1px;\n  overflow: hidden;\n  clip: rect(0 0 0 0);\n  white-space: nowrap;\n  border: 0;\n}\n\n/* ---------- 追踪层（十字准线 / 大指针 / 阅读尺） ---------- */\n.il-tracker { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }\n.il-line-h { position: absolute; left: 0; right: 0; height: 2px; background: rgba(11, 87, 208, .45); }\n.il-line-v { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(11, 87, 208, .45); }\n.il-cursor-dot {\n  position: absolute;\n  width: 30px;\n  height: 30px;\n  border: 3px solid #0b57d0;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  box-shadow: 0 0 0 2px rgba(255, 255, 255, .8);\n  background: rgba(11, 87, 208, .12);\n}\n.il-ruler {\n  position: fixed;\n  left: 0;\n  right: 0;\n  background: rgba(255, 214, 0, .32);\n  border-top: 1px solid rgba(0, 0, 0, .18);\n  border-bottom: 1px solid rgba(0, 0, 0, .18);\n  pointer-events: none;\n}\n\n/* ---------- Toast ---------- */\n.il-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 92px;\n  transform: translateX(-50%) translateY(8px);\n  max-width: 80vw;\n  background: rgba(32, 33, 36, .95);\n  color: #fff;\n  font-size: 13px;\n  padding: 8px 14px;\n  border-radius: 10px;\n  opacity: 0;\n  transition: opacity .22s, transform .22s;\n  pointer-events: none;\n  z-index: 2147483003;\n}\n.il-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }\n\n/* ---------- 响应式与动效偏好 ---------- */\n@media (max-width: 480px) {\n  .il-panel {\n    left: 8px;\n    right: 8px;\n    width: auto;\n    max-width: none;\n    top: 8px;\n    max-height: calc(100vh - 16px);\n    max-height: calc(100dvh - 16px);\n    padding: 12px 10px;\n    border-radius: 12px;\n  }\n  .il-float-entry { right: 8px; bottom: 8px; min-height: 48px; padding: 8px 13px; }\n  .il-close { width: 44px; height: 44px; }\n  .il-cap {\n    left: 8px;\n    right: 8px;\n    width: auto;\n    max-width: none;\n    transform: none;\n  }\n  .il-bigtext {\n    left: 8px;\n    right: 8px;\n    width: auto;\n    max-width: none;\n    transform: none;\n    max-height: 38vh;\n    padding: 10px 12px;\n  }\n  .il-btn, .il-chip, .il-quick, .il-landmark { min-height: 40px; }\n  .il-nav-item { min-height: 44px; }\n  .il-nav-jump { min-height: 44px; }\n  .il-nav-play { width: 40px; height: 40px; }\n  .il-link-item { min-height: 40px; padding: 8px 2px; }\n  .il-nav-details summary { min-height: 40px; line-height: 40px; }\n  .il-switch { width: 48px; height: 30px; }\n  .il-switch-dot { top: 3px; left: 3px; width: 22px; height: 22px; }\n  .il-switch[aria-checked=\"true\"] .il-switch-dot { left: 21px; }\n  .il-range input[type=\"range\"] { height: 36px; }\n  .il-select select, .il-input { min-height: 42px; }\n  .il-cap-btn, .il-cap-drag { min-height: 36px; }\n}\n\n/* 触屏设备（含横屏平板）：按 WCAG 2.2 目标尺寸建议放大到 44px */\n@media (pointer: coarse) {\n  .il-btn, .il-chip, .il-quick, .il-landmark, .il-link-item { min-height: 44px; }\n  .il-nav-item { min-height: 48px; }\n  .il-nav-jump { min-height: 44px; }\n  .il-nav-play { width: 44px; height: 44px; }\n  .il-close { width: 44px; height: 44px; }\n  .il-switch { width: 48px; height: 32px; }\n  .il-switch-dot { top: 4px; left: 4px; width: 24px; height: 24px; }\n  .il-switch[aria-checked=\"true\"] .il-switch-dot { left: 18px; }\n  .il-range input[type=\"range\"] { height: 40px; }\n  .il-select select, .il-input { min-height: 44px; }\n  .il-cap-btn, .il-cap-drag { min-height: 40px; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .il-switch-dot, .il-toast { transition: none; }\n}\n";
 })(window.InclusiveLayer = window.InclusiveLayer || {});
 
 /* ===== inclusive-layer.js ===== */
@@ -16,7 +16,7 @@
 (function (global, IL) {
   'use strict';
 
-  IL.version = '0.3.0';
+  IL.version = '0.3.1';
   IL._instance = null;
 
   // 记录脚本自身地址，供中文增强包按相对路径加载
@@ -92,7 +92,12 @@
 
     controllers.visual.applyAll();
 
-    return { ctx: ctx, controllers: controllers, toolbar: toolbar, registry: registry };
+    // SPA 跟随：路由变化或正文候选 DOM 变动后，刷新正文范围与页面导航。
+    var pageWatch = new IL.modules.PageWatch(ctx, controllers, toolbar);
+    ctx.pageWatch = pageWatch;
+    pageWatch.start();
+
+    return { ctx: ctx, controllers: controllers, toolbar: toolbar, registry: registry, pageWatch: pageWatch };
   }
 
   function applyHashConfig(ctx, controllers, registry) {
@@ -640,6 +645,9 @@
       'structure.landmarks': '页面地标',
       'structure.links': '页面链接（{n}）',
       'structure.none': '当前页面没有可导航的结构',
+      'structure.refresh': '刷新导航',
+      'structure.refreshHint': '页面内容变化后重新扫描标题、地标和链接',
+      'structure.pageLabel': '页面',
       'structure.playHeading': '朗读此标题',
       'structure.jumpTo': '跳转到：{text}',
       'structure.play': '朗读：{text}',
@@ -823,6 +831,9 @@
       'structure.landmarks': 'Landmarks',
       'structure.links': 'Links ({n})',
       'structure.none': 'No navigable structure found on this page',
+      'structure.refresh': 'Refresh navigation',
+      'structure.refreshHint': 'Rescan headings, landmarks and links after the page changes',
+      'structure.pageLabel': 'Page',
       'structure.playHeading': 'Read this heading',
       'structure.jumpTo': 'Jump to: {text}',
       'structure.play': 'Read: {text}',
@@ -1166,10 +1177,28 @@
   ].join(',');
 
   var CHROME = 'nav,header,footer,aside,[role="navigation"],[role="banner"],[role="contentinfo"],[role="complementary"]';
+  // 政务建站系统的专用正文容器，比通用的 .content 包裹层更可信
+  var GOV_TOKENS = /(^|\s)(zoom|ucap-content|pages_content|trs_editor|trs_editor_view|trs_ueditor|article_content|news_content|detail_content|wzcon|zwcontent|content_main)(\s|$)/i;
+  var cache = null;
 
   function textOf(el) {
     if (!el) return '';
-    var raw = typeof el.innerText === 'string' ? el.innerText : (el.textContent || '');
+    var raw = typeof el.innerText === 'string' ? el.innerText : '';
+    if (!raw && document.createTreeWalker) {
+      // jsdom / 老浏览器没有 innerText 时，用文本节点遍历并排除 script/style，
+      // 否则政务页 TRS_Editor 内嵌的排版 CSS 会被当成正文长度。
+      var walker = document.createTreeWalker(el, 4, null);
+      var parts = [];
+      var node;
+      while ((node = walker.nextNode())) {
+        var parent = node.parentNode;
+        var tag = parent && parent.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEMPLATE') continue;
+        parts.push(node.nodeValue || '');
+      }
+      raw = parts.join(' ');
+    }
+    if (!raw) raw = el.textContent || '';
     return raw.replace(/\s+/g, ' ').trim();
   }
 
@@ -1201,9 +1230,11 @@
     var paras = el.querySelectorAll('p,li,dd,blockquote').length;
     var heads = el.querySelectorAll('h1,h2,h3,h4,h5,h6').length;
     var base = text.length * (1 - linkRatio * 0.8) + paras * 70 + heads * 15;
+    var tokens = (el.id || '') + ' ' + (el.className || '');
     if (el.tagName === 'MAIN' || el.getAttribute('role') === 'main') base += 900;
     else if (el.tagName === 'ARTICLE') base += 700;
-    else if (/content|article|post|detail|news|zoom|gov|ucap|trs|pages|zw/i.test(el.id + ' ' + (el.className || ''))) base += 300;
+    else if (GOV_TOKENS.test(tokens)) base += 600;
+    else if (/content|article|post|detail|news|zoom|gov|ucap|trs|pages|zw/i.test(tokens)) base += 300;
     return { el: el, text: text, score: base, linkRatio: linkRatio, paras: paras };
   }
 
@@ -1211,8 +1242,14 @@
    * 返回 { el, detected, length, reason }。
    * detected=false 时 el=document.body，调用方可继续整页朗读。
    */
-  function findMain() {
+  function findMain(force) {
     var body = document.body;
+    var url = typeof location !== 'undefined' ? location.href : '';
+    if (!force && cache && cache.url === url && cache.body === body &&
+      (cache.result.el === body || document.contains(cache.result.el))) {
+      return cache.result;
+    }
+
     var best = null;
     var nodes = document.querySelectorAll(CANDIDATES);
     Array.prototype.forEach.call(nodes, function (el) {
@@ -1223,19 +1260,25 @@
       if (!best || s.score > best.score) best = s;
     });
 
+    var result;
     if (!best || best.score < 1000) {
-      return { el: body, detected: false, length: textOf(body).length, reason: 'fallback' };
+      result = { el: body, detected: false, length: textOf(body).length, reason: 'fallback' };
+    } else {
+      result = {
+        el: best.el,
+        detected: true,
+        length: best.text.length,
+        reason: best.el.tagName.toLowerCase() + (best.el.id ? '#' + best.el.id : '')
+      };
     }
-    return {
-      el: best.el,
-      detected: true,
-      length: best.text.length,
-      reason: best.el.tagName.toLowerCase() + (best.el.id ? '#' + best.el.id : '')
-    };
+    cache = { url: url, body: body, result: result };
+    return result;
   }
 
+  function invalidate() { cache = null; }
+
   function describe() {
-    var main = findMain();
+    var main = findMain(true);
     return {
       detected: main.detected,
       length: main.length,
@@ -1249,7 +1292,7 @@
     return isChrome(el);
   }
 
-  IL.content = { findMain: findMain, describe: describe, isSiteChrome: isSiteChrome, CHROME: CHROME };
+  IL.content = { findMain: findMain, describe: describe, isSiteChrome: isSiteChrome, CHROME: CHROME, CANDIDATES: CANDIDATES, invalidate: invalidate };
 })(window.InclusiveLayer = window.InclusiveLayer || {});
 
 
@@ -1462,7 +1505,7 @@
   Reader.prototype._collect = function () {
     var rootEl = document.body;
     if (this.cfg.mainContentOnly !== false && IL.content) {
-      var main = IL.content.findMain();
+      var main = IL.content.findMain(true);
       rootEl = main.el || rootEl;
       this._scopeInfo = main;
     } else {
@@ -1522,6 +1565,8 @@
 
     var item = this.queue[this.index];
     this.index += 1;
+    // SPA 换页后旧节点已脱离文档，继续读会把已消失的内容念出来
+    if (item.el && !document.contains(item.el)) { this._next(); return; }
     if (this.cfg.skipHidden !== false && !dom.isVisible(item.el)) { this._next(); return; }
 
     this._highlight(item.el);
@@ -1539,6 +1584,11 @@
   Reader.prototype._speakNextChunk = function () {
     var self = this;
     if (this.stopped) return;
+    // 当前条目在朗读途中被 SPA 移除：丢弃剩余 chunk，跳到下一个仍存在的条目
+    if (this._currentItem && this._currentItem.el && !document.contains(this._currentItem.el)) {
+      this._next();
+      return;
+    }
     if (this._chunkIndex >= this._chunks.length) { this._next(); return; }
     var chunk = this._chunks[this._chunkIndex];
     this._chunkIndex += 1;
@@ -1601,6 +1651,7 @@
 
   Reader.prototype._prepareWordHighlight = function (el, source, offset, chunk) {
     if (!el || !source || !chunk) return null;
+    if (!document.contains(el)) return null;
     if (typeof CSS === 'undefined' || !CSS.highlights ||
         typeof window.Highlight === 'undefined' || typeof window.Range === 'undefined') return null;
     // readableText 会优先取 aria-label/title，此时无法可靠对应到文本节点
@@ -2609,6 +2660,8 @@
   'use strict';
 
   var LANDMARK_SELECTOR = 'main,header,footer,nav,aside,[role="main"],[role="banner"],[role="contentinfo"],[role="navigation"],[role="complementary"],[role="search"]';
+  // 政务模板常用 div 承载文章标题；只认这些明确类名，避免把通用 .title 当成文章标题
+  var TITLE_SELECTOR = '.article-title, .article_title, .detail-title, .detail_title, .news-title, .news_title, .content-title, .content_title, .lzy-zn-tt, .wz-title, .wztitle, .zw-title, .zwtitle, [role="heading"]';
   // 政务页面最常见的“马上要办的事”，优先浮到导航区顶部
   var QUICK_RE = /(办事指南|办事流程|办理指南|申请材料|办理材料|受理条件|办理条件|在线办理|网上办理|咨询电话|联系电话|联系方式|联系我们|服务热线|表格下载|常见问题|政策解读|通知公告|预约|申报|缴费|查询|guide|apply|contact|download|notice|policy)/i;
   function textOf(el, max) {
@@ -2661,6 +2714,29 @@
       if (!text) return;
       headings.push({ el: el, level: Number(el.tagName.slice(1)), text: text });
     });
+
+    // 政务模板常用 div 承载标题、没有 h1；有正文时补一个页面标题入口
+    var hasH1 = headings.some(function (h) { return h.level === 1; });
+    if (!hasH1 && IL.content) {
+      var main = IL.content.findMain();
+      if (main && main.detected) {
+        var pageTitle = '';
+        Array.prototype.some.call(document.querySelectorAll(TITLE_SELECTOR), function (el) {
+          if (!usable(el) || (el.closest && el.closest('nav,footer,#header,.site-header'))) return false;
+          var t = textOf(el, 80);
+          if (t.length >= 5 && t.length <= 80) { pageTitle = t; return true; }
+          return false;
+        });
+        if (!pageTitle) {
+          pageTitle = (document.title || '').replace(/\s+/g, ' ').trim();
+          if (pageTitle.length > 80) pageTitle = pageTitle.slice(0, 80) + '…';
+        }
+        var duplicate = headings.some(function (h) { return h.text === pageTitle; });
+        if (pageTitle && !duplicate) {
+          headings.unshift({ el: main.el, level: 1, text: pageTitle, synthetic: true });
+        }
+      }
+    }
 
     var landmarks = [];
     Array.prototype.forEach.call(document.querySelectorAll(LANDMARK_SELECTOR), function (el) {
@@ -2725,6 +2801,197 @@
 
   IL.modules = IL.modules || {};
   IL.modules.Structure = Structure;
+})(window.InclusiveLayer = window.InclusiveLayer || {});
+
+
+/* ===== modules/page-watch.js ===== */
+/*!
+ * inclusive-layer / modules/page-watch
+ * SPA 页面跟随：pushState/popstate/hashchange + 正文候选的 DOM 变化与主容器显隐。
+ * 只关心“可能换页/换正文”的变动，轮播、广告、字幕自身 UI 不触发刷新。
+ */
+(function (IL) {
+  'use strict';
+
+  var HOST_SELECTOR = '#' + IL.dom.HOST_ID;
+  var IGNORE_SELECTOR = '[data-a11y-ignore], .a11y-hide, .a11y-decor, [aria-hidden="true"]';
+  var HEADING_SELECTOR = 'h1,h2,h3,h4,h5,h6';
+  // 只对“正文主容器”的显隐/类名变化做跟随；通用 article 卡片、.content 的动画类名不触发
+  var PRIMARY_SELECTOR = 'main,[role="main"],#UCAP-CONTENT,#zoom,.pages_content,.TRS_Editor,.article_content,.news_content,.detail_content,.wzcon,.zwcontent,.content_main';
+
+  function contentSelector() {
+    return (IL.content && IL.content.CANDIDATES) || 'main,article,[role="main"]';
+  }
+
+  function inHost(el) {
+    return !!(el && el.closest && el.closest(HOST_SELECTOR));
+  }
+
+  function contentNode(node) {
+    if (!node) return false;
+    if (node.nodeType !== 1) return false;
+    if (inHost(node) || (node.closest && node.closest(IGNORE_SELECTOR))) return false;
+    var selector = contentSelector();
+    var hint = selector + ',' + HEADING_SELECTOR;
+    try {
+      if (node.matches(hint) || node.querySelector(hint)) return true;
+    } catch (e) { /* 选择器异常时按普通元素处理 */ }
+    return false;
+  }
+
+  function mutationRelevant(records) {
+    for (var i = 0; i < records.length; i++) {
+      var rec = records[i];
+      var target = rec.target;
+      if (inHost(target)) continue;
+      if (target && target.closest) {
+        if (target.closest(IGNORE_SELECTOR)) continue;
+        if (rec.type === 'attributes') {
+          try {
+            if (target.matches(PRIMARY_SELECTOR) &&
+                /^(hidden|aria-hidden|class|style)$/.test(rec.attributeName || '')) return true;
+          } catch (e) { /* ignore */ }
+          continue;
+        }
+        try {
+          if (target.closest(contentSelector())) return true;
+        } catch (e) { /* ignore */ }
+      }
+      var nodes = rec.addedNodes || [];
+      for (var j = 0; j < nodes.length; j++) {
+        if (contentNode(nodes[j])) return true;
+      }
+      var removed = rec.removedNodes || [];
+      for (var k = 0; k < removed.length; k++) {
+        if (contentNode(removed[k])) return true;
+      }
+    }
+    return false;
+  }
+
+  function PageWatch(ctx, controllers, toolbar) {
+    this.ctx = ctx;
+    this.controllers = controllers;
+    this.toolbar = toolbar;
+    this.observer = null;
+    this._timer = null;
+    this._dirty = false;
+    this._source = 'mutation';
+    this._lastUrl = '';
+    this._lastCheck = 0;
+    this._started = false;
+    this._onNav = this._schedule.bind(this, 'navigation');
+  }
+
+  PageWatch.prototype.start = function () {
+    if (this._started) return;
+    this._started = true;
+    var self = this;
+    this._lastUrl = location.href;
+    window.addEventListener('popstate', this._onNav);
+    window.addEventListener('hashchange', this._onNav);
+    // 很多 SPA 只调用 pushState/replaceState 而不触发 popstate，需要包一层通知
+    if (window.history && window.history.pushState) {
+      this._origPush = window.history.pushState;
+      this._origReplace = window.history.replaceState;
+      var notify = function () {
+        if (!self._started) return; // 宿主页面可能保留了旧包装引用，销毁后不再触发
+        self._schedule('history');
+      };
+      this._wrappedPush = function () {
+        var ret = self._origPush.apply(this, arguments);
+        notify();
+        return ret;
+      };
+      this._wrappedReplace = function () {
+        var ret = self._origReplace.apply(this, arguments);
+        notify();
+        return ret;
+      };
+      window.history.pushState = this._wrappedPush;
+      window.history.replaceState = this._wrappedReplace;
+    }
+    if (typeof window.MutationObserver !== 'undefined') {
+      this.observer = new window.MutationObserver(function (records) {
+        if (!mutationRelevant(records)) return;
+        self._dirty = true;
+        self._schedule('mutation');
+      });
+      var target = document.body || document.documentElement;
+      if (target) this.observer.observe(target, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['hidden', 'aria-hidden', 'class', 'style']
+      });
+    }
+  };
+
+  PageWatch.prototype.stop = function () {
+    this._started = false;
+    if (this._timer) { clearTimeout(this._timer); this._timer = null; }
+    window.removeEventListener('popstate', this._onNav);
+    window.removeEventListener('hashchange', this._onNav);
+    if (window.history) {
+      if (this._wrappedPush && window.history.pushState === this._wrappedPush) {
+        window.history.pushState = this._origPush;
+      }
+      if (this._wrappedReplace && window.history.replaceState === this._wrappedReplace) {
+        window.history.replaceState = this._origReplace;
+      }
+    }
+    this._wrappedPush = null;
+    this._wrappedReplace = null;
+    if (this.observer) {
+      this.observer.disconnect();
+      this.observer = null;
+    }
+    this._dirty = false;
+  };
+
+  PageWatch.prototype._schedule = function (source) {
+    var self = this;
+    this._source = source || 'mutation';
+    if (this._timer) clearTimeout(this._timer);
+    // 合并抖动的 DOM 变动；1.5 秒内最多刷新一次，避免长页轮播把面板刷花
+    var since = Date.now() - this._lastCheck;
+    var delay = 450;
+    if (since < 1500) delay = 1500 - since + 50;
+    this._timer = setTimeout(function () {
+      self._timer = null;
+      self.check(false);
+    }, delay);
+  };
+
+  /**
+   * 立即检查并刷新。返回是否执行了刷新。
+   * manual=true 时不看 dirty 标记，强制重扫。
+   */
+  PageWatch.prototype.check = function (manual, source) {
+    var url = location.href;
+    var changedUrl = url !== this._lastUrl;
+    if (!manual && !changedUrl && !this._dirty) return false;
+
+    this._dirty = false;
+    this._lastUrl = url;
+    this._lastCheck = Date.now();
+    if (IL.content && IL.content.invalidate) IL.content.invalidate();
+
+    this.ctx.bus.emit('page:change', {
+      url: url,
+      source: source || this._source || 'mutation'
+    });
+    if (this.toolbar && this.toolbar.refreshPageViews) this.toolbar.refreshPageViews();
+    return true;
+  };
+
+  PageWatch.prototype.now = function (source) {
+    if (this._timer) { clearTimeout(this._timer); this._timer = null; }
+    return this.check(true, source || 'manual');
+  };
+
+  IL.modules = IL.modules || {};
+  IL.modules.PageWatch = PageWatch;
 })(window.InclusiveLayer = window.InclusiveLayer || {});
 
 
@@ -4290,11 +4557,13 @@
     if (!this.panel) return;
     this.panel.innerHTML = '';
     this._progress = null;
+    this._structureEl = null;
 
     this.panel.appendChild(this._buildHeader());
     this.panel.appendChild(this._buildPresets());
     this.panel.appendChild(this._buildReaderSection());
-    this.panel.appendChild(this._buildStructureSection());
+    this._structureEl = this._buildStructureSection();
+    this.panel.appendChild(this._structureEl);
     this.panel.appendChild(this._buildVisualSection());
     this.panel.appendChild(this._buildCaptionsSection());
     this.panel.appendChild(this._buildAuditSection());
@@ -4426,6 +4695,21 @@
       : this.i18n.t('reader.scopePage');
   };
 
+  /** SPA 换页或正文变化后，刷新正文范围提示和页面导航（面板打开时）。 */
+  Toolbar.prototype.refreshPageViews = function () {
+    this._updateScopeHint();
+    if (this.open) this._refreshStructureSection();
+  };
+
+  Toolbar.prototype._refreshStructureSection = function () {
+    if (!this._structureEl || !this._structureEl.parentNode) return;
+    var wasOpen = this._structureEl.open;
+    var next = this._buildStructureSection();
+    next.open = wasOpen;
+    this._structureEl.parentNode.replaceChild(next, this._structureEl);
+    this._structureEl = next;
+  };
+
   /* ---------- 页面导航 ---------- */
 
   Toolbar.prototype._buildStructureSection = function () {
@@ -4433,6 +4717,13 @@
     var sec = w.section(this.i18n.t('group.structure'), false);
     if (!IL.structure) return sec.el;
     var data = IL.structure.scan();
+
+    var actions = w.h('div', 'il-structure-actions');
+    actions.appendChild(w.button(this.i18n.t('structure.refresh'), function () {
+      self._refreshStructureSection();
+      self._updateScopeHint();
+    }, { title: this.i18n.t('structure.refreshHint') }));
+    sec.body.appendChild(actions);
 
     if (!data.headings.length && !data.landmarks.length && !data.links.length) {
       sec.body.appendChild(w.h('p', 'il-notice', this.i18n.t('structure.none')));
@@ -4469,7 +4760,7 @@
         var jump = w.h('button', 'il-nav-jump');
         jump.type = 'button';
         jump.setAttribute('aria-label', self.i18n.t('structure.jumpTo', { text: h.text }));
-        jump.appendChild(w.h('span', 'il-nav-level', 'H' + h.level));
+        jump.appendChild(w.h('span', 'il-nav-level', h.synthetic ? self.i18n.t('structure.pageLabel') : 'H' + h.level));
         jump.appendChild(w.h('span', 'il-nav-text', h.text));
         jump.addEventListener('click', function () { IL.structure.jump(h.el); });
         row.appendChild(jump);
@@ -5006,6 +5297,7 @@
     if (!IL._instance) return;
     var inst = IL._instance;
     try {
+      if (inst.pageWatch) inst.pageWatch.stop();
       inst.controllers.reader.destroy();
       inst.controllers.visual.destroy();
       inst.controllers.captions.destroy();
@@ -5045,7 +5337,7 @@
 
   /** 正文识别：返回 { detected, length, tag, reason }，供接入方做埋点/提示 */
   IL.describeContent = function () { return IL.content ? IL.content.describe() : { detected: false, length: 0, tag: 'body', reason: 'no-content-module' }; };
-  IL.findMain = function () { return IL.content ? IL.content.findMain() : { el: document.body, detected: false, length: 0, reason: 'no-content-module' }; };
+  IL.findMain = function () { return IL.content ? IL.content.findMain(true) : { el: document.body, detected: false, length: 0, reason: 'no-content-module' }; };
   IL.readMain = function () {
     var main = IL.findMain();
     if (main && main.el) ensure().controllers.reader.readElement(main.el);
@@ -5057,6 +5349,14 @@
   /** 页面结构导航：标题 / 地标 / 链接，返回纯数据列表（元素引用供 jump 使用） */
   IL.scanStructure = function () { return IL.structure ? IL.structure.scan() : { headings: [], landmarks: [], links: [], quick: [], counts: { headings: 0, landmarks: 0, links: 0, quick: 0 } }; };
   IL.jumpTo = function (el) { return IL.structure ? IL.structure.jump(el) : false; };
+
+  /** SPA / 长页内容变化后立即刷新正文范围与页面导航；返回是否执行了刷新。 */
+  IL.refreshPage = function () {
+    var inst = ensure();
+    if (inst.pageWatch) return inst.pageWatch.now('manual');
+    if (inst.toolbar.open) inst.toolbar.refreshPageViews();
+    return false;
+  };
 
   /** 字幕：启动 / 停止（供扩展注入、页面自定义按钮调用） */
   IL.startCaptions = function () { ensure().controllers.captions.start(); return IL; };
@@ -5130,7 +5430,7 @@
       speak: IL.speak, stopSpeaking: IL.stopSpeaking,
       describeContent: IL.describeContent, findMain: IL.findMain, readMain: IL.readMain,
       setMainContentOnly: IL.setMainContentOnly, setBigText: IL.setBigText,
-      scanStructure: IL.scanStructure, jumpTo: IL.jumpTo,
+      scanStructure: IL.scanStructure, jumpTo: IL.jumpTo, refreshPage: IL.refreshPage,
       startCaptions: IL.startCaptions, stopCaptions: IL.stopCaptions,
       getTranscript: IL.getTranscript, audit: IL.audit,
       loadZhPack: IL.loadZhPack,

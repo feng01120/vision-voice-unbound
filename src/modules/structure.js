@@ -7,6 +7,8 @@
   'use strict';
 
   var LANDMARK_SELECTOR = 'main,header,footer,nav,aside,[role="main"],[role="banner"],[role="contentinfo"],[role="navigation"],[role="complementary"],[role="search"]';
+  // 政务模板常用 div 承载文章标题；只认这些明确类名，避免把通用 .title 当成文章标题
+  var TITLE_SELECTOR = '.article-title, .article_title, .detail-title, .detail_title, .news-title, .news_title, .content-title, .content_title, .lzy-zn-tt, .wz-title, .wztitle, .zw-title, .zwtitle, [role="heading"]';
   // 政务页面最常见的“马上要办的事”，优先浮到导航区顶部
   var QUICK_RE = /(办事指南|办事流程|办理指南|申请材料|办理材料|受理条件|办理条件|在线办理|网上办理|咨询电话|联系电话|联系方式|联系我们|服务热线|表格下载|常见问题|政策解读|通知公告|预约|申报|缴费|查询|guide|apply|contact|download|notice|policy)/i;
   function textOf(el, max) {
@@ -59,6 +61,29 @@
       if (!text) return;
       headings.push({ el: el, level: Number(el.tagName.slice(1)), text: text });
     });
+
+    // 政务模板常用 div 承载标题、没有 h1；有正文时补一个页面标题入口
+    var hasH1 = headings.some(function (h) { return h.level === 1; });
+    if (!hasH1 && IL.content) {
+      var main = IL.content.findMain();
+      if (main && main.detected) {
+        var pageTitle = '';
+        Array.prototype.some.call(document.querySelectorAll(TITLE_SELECTOR), function (el) {
+          if (!usable(el) || (el.closest && el.closest('nav,footer,#header,.site-header'))) return false;
+          var t = textOf(el, 80);
+          if (t.length >= 5 && t.length <= 80) { pageTitle = t; return true; }
+          return false;
+        });
+        if (!pageTitle) {
+          pageTitle = (document.title || '').replace(/\s+/g, ' ').trim();
+          if (pageTitle.length > 80) pageTitle = pageTitle.slice(0, 80) + '…';
+        }
+        var duplicate = headings.some(function (h) { return h.text === pageTitle; });
+        if (pageTitle && !duplicate) {
+          headings.unshift({ el: main.el, level: 1, text: pageTitle, synthetic: true });
+        }
+      }
+    }
 
     var landmarks = [];
     Array.prototype.forEach.call(document.querySelectorAll(LANDMARK_SELECTOR), function (el) {

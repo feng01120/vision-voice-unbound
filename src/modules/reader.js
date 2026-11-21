@@ -206,7 +206,7 @@
   Reader.prototype._collect = function () {
     var rootEl = document.body;
     if (this.cfg.mainContentOnly !== false && IL.content) {
-      var main = IL.content.findMain();
+      var main = IL.content.findMain(true);
       rootEl = main.el || rootEl;
       this._scopeInfo = main;
     } else {
@@ -266,6 +266,8 @@
 
     var item = this.queue[this.index];
     this.index += 1;
+    // SPA 换页后旧节点已脱离文档，继续读会把已消失的内容念出来
+    if (item.el && !document.contains(item.el)) { this._next(); return; }
     if (this.cfg.skipHidden !== false && !dom.isVisible(item.el)) { this._next(); return; }
 
     this._highlight(item.el);
@@ -283,6 +285,11 @@
   Reader.prototype._speakNextChunk = function () {
     var self = this;
     if (this.stopped) return;
+    // 当前条目在朗读途中被 SPA 移除：丢弃剩余 chunk，跳到下一个仍存在的条目
+    if (this._currentItem && this._currentItem.el && !document.contains(this._currentItem.el)) {
+      this._next();
+      return;
+    }
     if (this._chunkIndex >= this._chunks.length) { this._next(); return; }
     var chunk = this._chunks[this._chunkIndex];
     this._chunkIndex += 1;
@@ -345,6 +352,7 @@
 
   Reader.prototype._prepareWordHighlight = function (el, source, offset, chunk) {
     if (!el || !source || !chunk) return null;
+    if (!document.contains(el)) return null;
     if (typeof CSS === 'undefined' || !CSS.highlights ||
         typeof window.Highlight === 'undefined' || typeof window.Range === 'undefined') return null;
     // readableText 会优先取 aria-label/title，此时无法可靠对应到文本节点

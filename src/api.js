@@ -55,6 +55,7 @@
     if (!IL._instance) return;
     var inst = IL._instance;
     try {
+      if (inst.pageWatch) inst.pageWatch.stop();
       inst.controllers.reader.destroy();
       inst.controllers.visual.destroy();
       inst.controllers.captions.destroy();
@@ -94,7 +95,7 @@
 
   /** 正文识别：返回 { detected, length, tag, reason }，供接入方做埋点/提示 */
   IL.describeContent = function () { return IL.content ? IL.content.describe() : { detected: false, length: 0, tag: 'body', reason: 'no-content-module' }; };
-  IL.findMain = function () { return IL.content ? IL.content.findMain() : { el: document.body, detected: false, length: 0, reason: 'no-content-module' }; };
+  IL.findMain = function () { return IL.content ? IL.content.findMain(true) : { el: document.body, detected: false, length: 0, reason: 'no-content-module' }; };
   IL.readMain = function () {
     var main = IL.findMain();
     if (main && main.el) ensure().controllers.reader.readElement(main.el);
@@ -106,6 +107,14 @@
   /** 页面结构导航：标题 / 地标 / 链接，返回纯数据列表（元素引用供 jump 使用） */
   IL.scanStructure = function () { return IL.structure ? IL.structure.scan() : { headings: [], landmarks: [], links: [], quick: [], counts: { headings: 0, landmarks: 0, links: 0, quick: 0 } }; };
   IL.jumpTo = function (el) { return IL.structure ? IL.structure.jump(el) : false; };
+
+  /** SPA / 长页内容变化后立即刷新正文范围与页面导航；返回是否执行了刷新。 */
+  IL.refreshPage = function () {
+    var inst = ensure();
+    if (inst.pageWatch) return inst.pageWatch.now('manual');
+    if (inst.toolbar.open) inst.toolbar.refreshPageViews();
+    return false;
+  };
 
   /** 字幕：启动 / 停止（供扩展注入、页面自定义按钮调用） */
   IL.startCaptions = function () { ensure().controllers.captions.start(); return IL; };
@@ -179,7 +188,7 @@
       speak: IL.speak, stopSpeaking: IL.stopSpeaking,
       describeContent: IL.describeContent, findMain: IL.findMain, readMain: IL.readMain,
       setMainContentOnly: IL.setMainContentOnly, setBigText: IL.setBigText,
-      scanStructure: IL.scanStructure, jumpTo: IL.jumpTo,
+      scanStructure: IL.scanStructure, jumpTo: IL.jumpTo, refreshPage: IL.refreshPage,
       startCaptions: IL.startCaptions, stopCaptions: IL.stopCaptions,
       getTranscript: IL.getTranscript, audit: IL.audit,
       loadZhPack: IL.loadZhPack,

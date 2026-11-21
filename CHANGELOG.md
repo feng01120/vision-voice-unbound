@@ -2,6 +2,37 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/) 与 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.3.1] - 2026-11-21
+
+把 v0.3.0 留下的四个短板补上：SPA 内容变化自动跟随、真实政务模板回归、移动端窄屏与触控目标、正文候选优先级。主包 213.6 KiB（gzip 56.6 KiB），中文包保持 172.2 KiB（gzip 104.4 KiB）。
+
+### 新增
+
+- **SPA 页面跟随** `src/modules/page-watch.js`：监听 `popstate` / `hashchange`，并包装 `history.pushState` / `replaceState`；`MutationObserver` 只关注正文候选、标题及其内部变动，另外对 `main`、`[role="main"]`、`#UCAP-CONTENT`、`.TRS_Editor` 等主容器的 `hidden`、`aria-hidden`、`class`、`style` 变化做跟随，已有页面用显隐切换也不漏。450ms 防抖、1.5 秒节流，避免长页轮播和广告把面板刷花。换页或正文变化后失效正文缓存、发 `page:change`、刷新朗读范围提示与页面导航。
+- **手动刷新**：工具条“页面导航”新增“刷新导航”按钮；公开 `InclusiveLayer.refreshPage()`，供 React/Vue 等框架在路由渲染完成后强制重扫。
+- **正文缓存**：`IL.content.findMain()` 增加按 URL + 容器存活状态的缓存，`IL.content.invalidate()` 由页面观察器调用；开始连读和公开 API 仍强制重扫，避免读到旧范围。
+- **无 h1 政务页的页面标题**：结构扫描在已识别正文、却没有一级标题时，优先从 `.article-title`、`.lzy-zn-tt`、`.wz-title` 等明确文章标题类名中取 5–80 字；找不到才退回 `document.title`。合成条目标 `synthetic`，工具条显示“页面 / Page”，点击仍跳正文。云南生态环境厅样本没有 `<h1>`，现在能直接看到《关于印发…》而不是站点名。
+- **真实政务回归样本** `tests/fixtures/gov/`：中国政府网 UCAP 模板（外层 `.content` + `.pages_content#UCAP-CONTENT`）与云南省生态环境厅 TRS 模板（双层 `.TRS_Editor`、内嵌排版 CSS、附件链接、无 h1）的静态快照；新增 `tests/gov-regression.test.js` 3 项。
+- **移动端适配**：≤480px 面板改为左右 8px 贴边、`100dvh` 限高；大字幕和字幕浮层不再使用居中位移，避免窄屏溢出；触屏设备（`pointer: coarse`）按钮、链接、导航项、开关、下拉框放大到 40–48px；`2.5.8` 目标尺寸最小 24px 纳入 E2E 断言。
+
+### 修复
+
+- `PageWatch` 定时器误调不存在的 `_check`，自动刷新全部失效——统一走 `check()`。
+- 只监听 `popstate` 会漏掉框架的 `pushState` 路由——初始化时包装 history 方法，销毁时按引用还原，避免影响宿主页面。
+- DOM 观察最初把任意文本节点都算作相关变动，倒计时/广告也会触发刷新——改为只认正文候选容器内部、正文候选/标题的新增与移除，并跳过插件自身 Shadow UI 与 `aria-hidden` 子树。
+- 政务页外层 `.content` 文本略多，评分压过内层 `#UCAP-CONTENT`——为 `#zoom`、`.TRS_Editor`、`#UCAP-CONTENT`、`.pages_content` 等政务专用容器增加 600 分权重，通用 `.content` 仍为 300。
+- jsdom 没有 `innerText` 时 `textContent` 把 `TRS_Editor` 内嵌 CSS 算进正文长度——文本提取改为 TreeWalker 遍历文本节点并排除 `script/style/noscript/template`。
+- SPA 换页后朗读队列仍可能读到已脱离文档的旧节点——`_next()` 与 `_speakNextChunk()` 增加 `document.contains()` 守卫，词级高亮映射同样跳过脱离节点。
+- 窄屏下历史导航按钮 `.il-nav-jump` 只有 15px 高、面板和浮层可能横向溢出——补齐 44px 触控高度，浮层改左右贴边，E2E 在 390×844 与 320×568 视口断言无横向溢出。
+- 云南政务模板没有 `<h1>`，结构导航取 `document.title` 只得到“云南省生态环境厅-其他文件”——改为先取文章标题栏，`document.title` 仅兜底；合成标题不参与标题层级跳级判断。
+
+### 测试
+
+- jsdom 单测 40 项：新增 SPA DOM 替换、`pushState` 路由、主容器 `hidden` 切换、脱离文档节点跳过。
+- 政务真实页回归 3 项：中国政府网 UCAP、云南 TRS、短页保守回退；覆盖正文优先级、CSS 排除、便民入口、无 h1 页面标题、连读范围。
+- Edge E2E 增加 SPA 自动刷新断言与 390/320px 窄屏/触控目标/大字幕/字幕浮层布局断言；服务端 6 项、mock WS、真实模型链路保持通过。
+- 主包 213.6 KiB / gzip 56.6 KiB；中文包 172.2 KiB / 104.4 KiB gzip。
+
 ## [0.3.0] - 2026-11-21
 
 从“功能齐全”推进到“政务长页真正好用”：正文识别、页面结构导航、词级朗读高亮、大字幕、政务便民预设与便民入口。主包增长到约 199.9 KiB（gzip 53.1 KiB），接受体积换取长页可用性。

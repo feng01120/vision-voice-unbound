@@ -562,3 +562,93 @@ test('Provider 选择：auto 优先已配置的本地 sherpa，扩展桥不参�
   assert.strictEqual(ext.autoEligible, false);
   IL.destroy();
 });
+
+function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+test('SPA 跟随：正文替换后自动刷新页面导航并发出 page:change', async () => {
+  const { w, d, IL } = makeEnv([
+    '<!doctype html><html lang="zh-CN"><head><title>t</title></head><body>',
+    '<div id="app"><h1>旧标题</h1><p>旧正文。</p></div>',
+    '</body></html>'
+  ].join(''));
+  IL.init({});
+  IL.open();
+  const changes = [];
+  IL.on('page:change', (p) => changes.push(p));
+  const root = d.getElementById('inclusive-layer-host').shadowRoot;
+  assert.ok(Array.from(root.querySelectorAll('.il-nav-text')).some((el) => el.textContent === '旧标题'));
+
+  d.getElementById('app').innerHTML = '<h1>新标题</h1><p>新正文。</p>';
+  await sleep(800);
+  assert.ok(Array.from(root.querySelectorAll('.il-nav-text')).some((el) => el.textContent === '新标题'),
+    '导航应跟随 DOM 更新');
+  assert.ok(!Array.from(root.querySelectorAll('.il-nav-text')).some((el) => el.textContent === '旧标题'));
+  assert.ok(changes.length >= 1, '应发出 page:change');
+  assert.strictEqual(changes[changes.length - 1].source, 'mutation');
+  IL.destroy();
+});
+
+test('SPA 跟随：pushState 换路由后刷新并标注 history 来源', async () => {
+  const { w, d, IL } = makeEnv([
+    '<!doctype html><html lang="zh-CN"><head><title>t</title></head><body>',
+    '<div id="app"><h1>第一页</h1><p>内容。</p></div>',
+    '</body></html>'
+  ].join(''));
+  const originalPush = w.history.pushState;
+  IL.init({});
+  IL.open();
+  const changes = [];
+  IL.on('page:change', (p) => changes.push(p));
+
+  w.history.pushState({}, '', '/second-page');
+  await sleep(700);
+  assert.ok(changes.some((p) => p.source === 'history' && /second-page/.test(p.url)),
+    'pushState 应触发 page:change：' + JSON.stringify(changes));
+  assert.strictEqual(IL.refreshPage(), true, '手动刷新应返回 true');
+  IL.destroy();
+  assert.strictEqual(w.history.pushState, originalPush, '销毁时应还原 history.pushState');
+});
+
+test('SPA 跟随：已有主容器的 hidden 切换会刷新，不依赖 URL 变化', async () => {
+  const { w, d, IL } = makeEnv([
+    '<!doctype html><html lang="zh-CN"><head><title>t</title></head><body>',
+    '<main id="page-a"><h1>第一页</h1><p>第一页正文。</p></main>',
+    '<main id="page-b" hidden><h1>第二页</h1><p>第二页正文。</p></main>',
+    '</body></html>'
+  ].join(''));
+  IL.init({});
+  IL.open();
+  const changes = [];
+  IL.on('page:change', (p) => changes.push(p));
+  d.getElementById('page-a').hidden = true;
+  d.getElementById('page-b').hidden = false;
+  await sleep(800);
+  assert.ok(changes.some((p) => p.source === 'mutation'), 'hidden 切换应触发 page:change：' + JSON.stringify(changes));
+  const root = d.getElementById('inclusive-layer-host').shadowRoot;
+  assert.ok(Array.from(root.querySelectorAll('.il-nav-text')).some((el) => el.textContent === '第二页'));
+  IL.destroy();
+});
+
+test('SPA 跟随：朗读队列跳过已脱离文档的旧节点', () => {
+  const { w, d, IL } = makeEnv([
+    '<!doctype html><html lang="zh-CN"><head><title>t</title></head><body>',
+    '<main><p id="old">旧页面正文</p><p id="new">新页面正文</p></main>',
+    '</body></html>'
+  ].join(''));
+  IL.init({});
+  const reader = w.InclusiveLayer._instance.controllers.reader;
+  const detached = d.createElement('p');
+  detached.textContent = '旧页面正文';
+  reader.cfg.skipHidden = false; // 单独验证 document.contains 守卫，不让可见性兜底
+  reader.stopped = false;
+  reader.queue = [
+    { el: detached, text: '旧页面正文' },
+    { el: d.getElementById('new'), text: '新页面正文' }
+  ];
+  reader.index = 0;
+  reader._next();
+  assert.strictEqual(reader._currentItem.el, d.getElementById('new'), '应跳过已脱离文档的节点');
+  assert.ok(!d.contains(detached));
+  reader.stop();
+  IL.destroy();
+});

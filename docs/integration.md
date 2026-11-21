@@ -102,6 +102,7 @@ InclusiveLayer.setMainContentOnly(on)
 InclusiveLayer.setBigText(on)
 InclusiveLayer.scanStructure()   // { headings, landmarks, links, quick, counts }
 InclusiveLayer.jumpTo(el)        // 滚动到元素、临时聚焦并显示 2.6 秒定位描边
+InclusiveLayer.refreshPage()     // 立即重扫正文与页面导航；返回是否执行了刷新
 InclusiveLayer.startCaptions()   // 供页面按钮/扩展调用
 InclusiveLayer.stopCaptions()
 InclusiveLayer.getTranscript()   // [{ text, speaker, time }]
@@ -134,6 +135,7 @@ InclusiveLayer.version
 | `reader:state` | `{ state, index, total }` | 朗读开始/暂停/结束 |
 | `reader:scope` | `{ detected, length, reason, count }` | 开始连读、确定正文范围后 |
 | `reader:advance` | `{ index, total, text }` | 读到下一段 |
+| `page:change` | `{ url, source }` | SPA 路由或正文候选变化后；`source` 为 `navigation` / `history` / `mutation` / `manual` |
 | `reader:voices` | 语音列表 | 系统语音就绪 |
 | `reader:unsupported` | — | 浏览器无 `speechSynthesis` |
 | `captions:state` | `{ running, reason, provider }` | 字幕启动/停止/错误 |
@@ -178,8 +180,11 @@ InclusiveLayer.version
 
 - **React/Vue/Svelte**：在应用挂载后引入脚本即可；不需要把工具条塞进组件树。卸载页面时调 `destroy()`。
 - **SPA 路由**：路由切换后 Shadow host 仍在，无需重新初始化；若页面整体替换了 `<body>`，调用 `init()` 重建。
-  页面导航与正文识别在**打开面板 / 开始连读时**重新扫描；路由切换后建议关掉再打开面板，或调用
-  `InclusiveLayer.open()` 刷新导航快照。当前不做 DOM 变动自动跟随，避免在长页上反复全文档扫描。
+  页面观察器会监听 `popstate` / `hashchange`、包装 `pushState` / `replaceState`，并用 `MutationObserver`
+  观察正文候选与标题的增删/文本变化，以及 `main`、`[role="main"]`、`.TRS_Editor` 等主容器的 `hidden` / `aria-hidden` / `class` / `style`
+  切换；变化后 450ms 防抖、1.5 秒内最多刷新一次，自动重扫正文范围和页面导航，并发
+  `page:change`。框架在异步渲染完成得比防抖更晚时，在渲染后调 `InclusiveLayer.refreshPage()` 立即重扫。
+  不监听 iframe / Shadow DOM 内的正文；若换页既不改变 URL、也不改变 DOM 结构或主容器属性（纯内存渲染），观察器无法感知，需手动 `refreshPage()`。
 - **多实例**：同一页面只支持一个实例（固定 host id）；需要多套配置时用不同页面或 iframe。
 - **iframe**：工具条只作用于当前文档；跨域 iframe 需各自接入。
 

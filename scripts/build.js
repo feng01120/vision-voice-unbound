@@ -28,6 +28,7 @@ const MANIFEST = [
   'modules/presets.js',
   'modules/audit.js',
   'modules/structure.js',
+  'modules/page-watch.js',
   'modules/captions/provider.js',
   'modules/captions/transforms.js',
   'modules/captions/audio.js',

@@ -36,6 +36,7 @@ src/
     reader.js            TTS：收集、分句、连读、指读、选区、句/词高亮、大字幕
     visual.js            缩放/主题/间距/阅读尺/纯文本/大指针
     structure.js         页面导航：标题/地标/链接/便民入口与跳转定位
+    page-watch.js        SPA 跟随：history 钩子 + 正文候选 MutationObserver + 防抖/节流
     presets.js           预设组合
     audit.js             11 条静态检查与 Markdown 报告
     captions/
@@ -72,6 +73,7 @@ script load
       new Toolbar + init()
       applyHashConfig()
       visual.applyAll()
+      new PageWatch(ctx, controllers, toolbar) + start()
 ```
 
 要点：
@@ -79,6 +81,8 @@ script load
 - **默认配置必须深拷贝**：`config.resolve` 基于冻结的 `DEFAULTS`，任何运行时修改都落到副本；否则“复位”会回到被污染的值。
 - **UI 只通过 `ctx` 拿依赖**：面板渲染时 registry 不在 controllers 里，必须挂到 `ctx`。
 - **字幕渲染前惰性 `attach()`**：面板没打开时 `_list` 还不存在。
+- **页面观察器必须最后启动**：`PageWatch` 依赖 `ctx.bus`、`Toolbar.refreshPageViews()` 和 `IL.content.invalidate()`；启动前要先完成 hash 配置与视觉应用，避免把初始化自身当成页面变化。
+- **PageWatch 的边界**：监听 URL 变化（popstate/hashchange/pushState/replaceState）、正文候选/标题的 `childList` 变动，以及 `main` / `[role=main]` / 政务主容器的 `hidden` / `aria-hidden` / `class` / `style` 属性切换；不扫描整页，也不进入 iframe / Shadow DOM。`check(manual)` 是唯一刷新入口，`now()` 供手动刷新；`stop()` 恢复 history 原方法并断开 observer。
 - **销毁顺序**：reader → visual → captions → toolbar，再移除 host；`destroy()` 必须释放麦克风、TTS、定时器与事件监听。
 
 ## 4. 样式注入（为什么一条脚本就够）
@@ -146,7 +150,9 @@ MV3 链路：
 | 文件 | 作用 |
 | --- | --- |
 | `tests/helpers.js` | jsdom 环境、语音/媒体/权限桩、加载 dist |
-| `tests/unit.test.js` | 33 项行为测试（使用 dist，改源码后先 build） |
+| `tests/unit.test.js` | 40 项行为测试（使用 dist，改源码后先 build） |
+| `tests/gov-regression.test.js` | 3 项真实政务页回归：中国政府网 UCAP、云南 TRS、短页回退 |
+| `tests/fixtures/gov/` | 政务页静态快照与来源说明，不执行页面脚本 |
 | `server/test_units.py` | Origin、说话人上限、mock 推进 |
 | `tests/sherpa-mock.test.mjs` | 启 Python mock + Node WS 客户端，验证协议 |
 | `tests/sherpa-real.test.mjs` | 有模型才跑；验证真实识别与说话人 |

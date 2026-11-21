@@ -76,11 +76,13 @@
     if (!this.panel) return;
     this.panel.innerHTML = '';
     this._progress = null;
+    this._structureEl = null;
 
     this.panel.appendChild(this._buildHeader());
     this.panel.appendChild(this._buildPresets());
     this.panel.appendChild(this._buildReaderSection());
-    this.panel.appendChild(this._buildStructureSection());
+    this._structureEl = this._buildStructureSection();
+    this.panel.appendChild(this._structureEl);
     this.panel.appendChild(this._buildVisualSection());
     this.panel.appendChild(this._buildCaptionsSection());
     this.panel.appendChild(this._buildAuditSection());
@@ -212,6 +214,21 @@
       : this.i18n.t('reader.scopePage');
   };
 
+  /** SPA 换页或正文变化后，刷新正文范围提示和页面导航（面板打开时）。 */
+  Toolbar.prototype.refreshPageViews = function () {
+    this._updateScopeHint();
+    if (this.open) this._refreshStructureSection();
+  };
+
+  Toolbar.prototype._refreshStructureSection = function () {
+    if (!this._structureEl || !this._structureEl.parentNode) return;
+    var wasOpen = this._structureEl.open;
+    var next = this._buildStructureSection();
+    next.open = wasOpen;
+    this._structureEl.parentNode.replaceChild(next, this._structureEl);
+    this._structureEl = next;
+  };
+
   /* ---------- 页面导航 ---------- */
 
   Toolbar.prototype._buildStructureSection = function () {
@@ -219,6 +236,13 @@
     var sec = w.section(this.i18n.t('group.structure'), false);
     if (!IL.structure) return sec.el;
     var data = IL.structure.scan();
+
+    var actions = w.h('div', 'il-structure-actions');
+    actions.appendChild(w.button(this.i18n.t('structure.refresh'), function () {
+      self._refreshStructureSection();
+      self._updateScopeHint();
+    }, { title: this.i18n.t('structure.refreshHint') }));
+    sec.body.appendChild(actions);
 
     if (!data.headings.length && !data.landmarks.length && !data.links.length) {
       sec.body.appendChild(w.h('p', 'il-notice', this.i18n.t('structure.none')));
@@ -255,7 +279,7 @@
         var jump = w.h('button', 'il-nav-jump');
         jump.type = 'button';
         jump.setAttribute('aria-label', self.i18n.t('structure.jumpTo', { text: h.text }));
-        jump.appendChild(w.h('span', 'il-nav-level', 'H' + h.level));
+        jump.appendChild(w.h('span', 'il-nav-level', h.synthetic ? self.i18n.t('structure.pageLabel') : 'H' + h.level));
         jump.appendChild(w.h('span', 'il-nav-text', h.text));
         jump.addEventListener('click', function () { IL.structure.jump(h.el); });
         row.appendChild(jump);

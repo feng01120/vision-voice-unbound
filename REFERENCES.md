@@ -31,12 +31,15 @@
 | 资料 | 链接 | 用途 |
 | --- | --- | --- |
 | WCAG 2.1（中文译本） | https://www.w3.org/Translations/WCAG21-zh/ | 无障碍准则对照（可感知/可操作/可理解/健壮） |
-| WCAG 2.1 Quickref | https://www.w3.org/WAI/WCAG22/quickref/?versions=2.1 | 成功标准等级与自测要点 |
+| WCAG 2.2 | https://www.w3.org/TR/WCAG22/ | 2.4.11 焦点不被遮挡、2.5.8 目标尺寸（最小 24px）等新增 AA 要求 |
+| WCAG 2.2 Quickref | https://www.w3.org/WAI/WCAG22/quickref/ | 成功标准等级与自测要点 |
 | WAI-ARIA Authoring Practices | https://www.w3.org/WAI/ARIA/apg/ | 开关、对话框、状态消息等模式 |
 | MDN：SpeechRecognition | https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition | Web Speech 识别接口与兼容性 |
 | MDN：SpeechSynthesis | https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis | TTS 语音、语速、事件 |
 | MDN：CSS Custom Highlight API | https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API | 词级朗读高亮；不支持时退回整段描边 |
 | MDN：Intl.Segmenter | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter | 中文词级切分；缺失时回退汉字/拉丁词正则 |
+| MDN：History API | https://developer.mozilla.org/en-US/docs/Web/API/History_API | SPA `pushState`/`replaceState` 不触发 `popstate`，需自行包装通知 |
+| MDN：MutationObserver | https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver | 只观察正文候选与标题的 `childList`，避免整页变动刷屏 |
 | MDN：Web Audio API | https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API | `AudioContext`、`ScriptProcessor`、PCM 转换 |
 | Chrome：tabCapture | https://developer.chrome.com/docs/extensions/reference/api/tabCapture | 标签页音频采集与 offscreen 文档 |
 | Chrome：Offscreen API | https://developer.chrome.com/docs/extensions/reference/api/offscreen | MV3 后台页不能直接采集时的替代 |

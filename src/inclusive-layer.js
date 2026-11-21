@@ -8,7 +8,7 @@
 (function (global, IL) {
   'use strict';
 
-  IL.version = '0.3.0';
+  IL.version = '0.3.1';
   IL._instance = null;
 
   // 记录脚本自身地址，供中文增强包按相对路径加载
@@ -84,7 +84,12 @@
 
     controllers.visual.applyAll();
 
-    return { ctx: ctx, controllers: controllers, toolbar: toolbar, registry: registry };
+    // SPA 跟随：路由变化或正文候选 DOM 变动后，刷新正文范围与页面导航。
+    var pageWatch = new IL.modules.PageWatch(ctx, controllers, toolbar);
+    ctx.pageWatch = pageWatch;
+    pageWatch.start();
+
+    return { ctx: ctx, controllers: controllers, toolbar: toolbar, registry: registry, pageWatch: pageWatch };
   }
 
   function applyHashConfig(ctx, controllers, registry) {
