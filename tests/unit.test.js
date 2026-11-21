@@ -95,11 +95,149 @@ test('朗读长文本：按句切分，避免单条截断', () => {
   const { w, d, IL } = makeEnv();
   IL.init({});
   const reader = w.InclusiveLayer._instance.controllers.reader;
-  const chunks = reader._split('第一句。第二句。第三句。'.repeat(20));
+  const text = '第一句。第二句。第三句。'.repeat(20);
+  const chunks = reader._split(text);
   assert.ok(chunks.length > 1, '长文本应切分为多段');
-  chunks.forEach((c) => assert.ok(c.length <= 170, '单段不应过长'));
+  chunks.forEach((c) => {
+    assert.ok(c.length <= 170, '单段不应过长');
+    assert.ok(text.includes(c), 'chunk 必须是原文连续片段，词级高亮才能映射：' + c.slice(0, 20));
+  });
+  // 英文句间空格不能被吞掉，否则 chunk 与 DOM 文本对不上
+  const en = reader._split('First sentence. Second sentence. Third sentence.');
+  en.forEach((c) => assert.ok('First sentence. Second sentence. Third sentence.'.includes(c)));
   IL.destroy();
 });
+
+test('正文识别：长文优先 main，短页回退整页，导航不进入连读', () => {
+  const longText = '这是一段用于测试正文识别的政务服务办事指南文字，包含办理条件、材料、流程和窗口地址。'.repeat(18);
+  const { w, d, IL } = makeEnv([
+    '<!doctype html><html lang="zh-CN"><head><title>办事指南</title></head><body>',
+    '<header><h1>政务服务</h1><nav><a href="/a">首页</a><a href="/b">办事</a></nav></header>',
+    '<main id="content"><h1>个体工商户登记办理指南</h1>',
+    '<p>' + longText + '</p><p>' + longText + '</p></main>',
+    '<footer><p>主办单位：某某政务服务中心</p></footer>',
+    '</body></html>'
+  ].join(''));
+  IL.init({});
+  const main = IL.findMain();
+  assert.strictEqual(main.detected, true, '长文应识别到正文');
+  assert.strictEqual(main.el.tagName, 'MAIN');
+  assert.ok(main.length >= 1000, '正文长度应足够');
+  assert.strictEqual(IL.describeContent().detected, true);
+
+  const reader = w.InclusiveLayer._instance.controllers.reader;
+  const list = reader._collect();
+  assert.ok(list.length >= 2, '应收集到正文段落');
+  list.forEach((item) => {
+    assert.ok(item.text.indexOf('首页') < 0, '导航链接不应进入连读');
+    assert.ok(item.text.indexOf('主办单位') < 0, '页脚不应进入连读');
+  });
+  IL.destroy();
+});
+
+test('页面结构：扫描标题/地标/链接，工具条显示导航区并可跳转', () => {
+  const { w, d, IL } = makeEnv([
+    '<!doctype html><html lang="zh-CN"><head><title>结构</title></head><body>',
+    '<header><h1>政务服务网</h1><nav><a href="/guide">办事指南</a></nav></header>',
+    '<main><h2>通知公告</h2><h3 id="target">今天起可在线办理</h3></main>',
+    '<footer><p>联系我们</p></footer></body></html>'
+  ].join(''));
+  IL.init({});
+  IL.open();
+  const data = IL.scanStructure();
+  assert.ok(data.counts.headings >= 3, '应扫描到标题');
+  assert.ok(data.counts.landmarks >= 2, '应扫描到 header/main 地标');
+  assert.ok(data.counts.links >= 1, '应扫描到链接');
+  const root = d.getElementById('inclusive-layer-host').shadowRoot;
+  assert.ok(root.querySelector('.il-nav-item'), '工具条应渲染标题导航项');
+  assert.ok(root.querySelector('.il-landmark'), '工具条应渲染地标按钮');
+  assert.ok(root.querySelector('.il-quick'), '政务页面应浮出便民入口');
+  const target = d.getElementById('target');
+  assert.strictEqual(IL.jumpTo(target), true);
+  assert.strictEqual(target.getAttribute('tabindex'), '-1');
+  assert.ok(/3px solid/.test(target.style.outline), '跳转后应显示定位描边');
+  IL.destroy();
+});
+
+test('政务正文容器：识别 #zoom 与 TRS_Editor 等常见结构', () => {
+  const longText = '办理新生儿出生医学证明需要准备父母双方身份证、户口簿和出生记录，可在政务服务中心窗口或线上提交。'.repeat(20);
+  const { w, d, IL } = makeEnv([
+    '<!doctype html><html lang="zh-CN"><head><title>办事</title></head><body>',
+    '<header><h1>政务公开</h1></header><div id="zoom"><h2>出生医学证明办理</h2><p>' + longText + '</p></div>',
+    '<footer>联系我们</footer></body></html>'
+  ].join(''));
+  IL.init({});
+  const main = IL.findMain();
+  assert.strictEqual(main.detected, true);
+  assert.strictEqual(main.el.id, 'zoom');
+  assert.ok(main.length >= 500);
+  IL.destroy();
+});
+
+test('政务预设：仅读正文、大字幕与文本间距一起生效', () => {
+  const { w, d, IL } = makeEnv();
+  IL.init({});
+  IL.setPreset('gov');
+  const inst = w.InclusiveLayer._instance;
+  assert.strictEqual(inst.controllers.reader.cfg.mainContentOnly, true);
+  assert.strictEqual(inst.controllers.reader.cfg.bigText, true);
+  assert.strictEqual(inst.controllers.reader.cfg.bigTextSize, 34);
+  assert.strictEqual(inst.controllers.captions.cfg.fontSize, 'xl');
+  assert.strictEqual(IL.state().preset, 'gov');
+  const css = d.head.querySelector('[data-il-style="il-host-visual"]').textContent;
+  assert.ok(/letter-spacing:0\.12em/.test(css), '政务模式应满足文本间距下限');
+  IL.setPreset('none');
+  assert.strictEqual(inst.controllers.reader.cfg.bigText, false, '复位应关闭大字幕');
+  IL.destroy();
+});
+
+test('大字幕：显示当前朗读文本并可关闭', () => {
+  const { w, d, IL } = makeEnv();
+  IL.init({});
+  const reader = w.InclusiveLayer._instance.controllers.reader;
+  reader.setBigText(true);
+  reader.setBigTextSize(40);
+  reader._showBigText('当前正在朗读的一句话。');
+  const el = d.getElementById('inclusive-layer-host').shadowRoot.querySelector('.il-bigtext');
+  assert.ok(el, '应创建大字幕节点');
+  assert.strictEqual(el.hidden, false);
+  assert.strictEqual(el.textContent, '当前正在朗读的一句话。');
+  assert.strictEqual(el.style.fontSize, '40px');
+  reader.setBigText(false);
+  assert.strictEqual(el.hidden, true);
+  IL.destroy();
+});
+
+test('词级高亮：文本映射生成逐词 Range，按边界事件切换', () => {
+  const { w, d, IL } = makeEnv();
+  w.CSS = w.CSS || {};
+  w.CSS.highlights = new Map();
+  w.Highlight = function (ranges) { this.ranges = ranges; };
+  IL.init({ keepAlive: true });
+  const reader = w.InclusiveLayer._instance.controllers.reader;
+  const p = d.createElement('p');
+  p.textContent = '今天天气很好。适合出门办事。';
+  d.body.appendChild(p);
+  const map = reader._prepareWordHighlight(p, p.textContent, 0, p.textContent);
+  assert.ok(map, '应生成词级映射');
+  assert.ok(map.ranges.length >= 2, '中文应切成多个词/字');
+  assert.ok(map.segments.length === map.ranges.length);
+  reader._wordMap = map;
+  reader._highlightWordAt(1);
+  assert.ok(w.CSS.highlights.has('il-word'), '应设置 CSS 自定义高亮');
+  reader._clearWordHighlight();
+  assert.ok(!w.CSS.highlights.has('il-word'), '停止后应清理高亮');
+
+  // 走真实 _speakChunk → onboundary 路径，确认 meta/offset 接线没有断裂
+  reader._speakChunk('今天天气很好。', null, { el: p, source: p.textContent, offset: 0 });
+  const utter = w.speechSynthesis.spoken[w.speechSynthesis.spoken.length - 1];
+  assert.strictEqual(utter.text, '今天天气很好。');
+  utter.onboundary({ charIndex: 1 });
+  assert.ok(w.CSS.highlights.has('il-word'), '边界事件应触发词级高亮');
+  reader._clearWordHighlight();
+  IL.destroy();
+});
+
 
 test('字幕：临时文本被落定文本替换，不残留', () => {
   const { w, d, IL } = makeEnv();

@@ -80,6 +80,7 @@
     this.panel.appendChild(this._buildHeader());
     this.panel.appendChild(this._buildPresets());
     this.panel.appendChild(this._buildReaderSection());
+    this.panel.appendChild(this._buildStructureSection());
     this.panel.appendChild(this._buildVisualSection());
     this.panel.appendChild(this._buildCaptionsSection());
     this.panel.appendChild(this._buildAuditSection());
@@ -148,6 +149,26 @@
     this._progress = w.h('p', 'il-progress', '');
     sec.body.appendChild(this._progress);
 
+    this._scopeHint = w.h('p', 'il-hint', '');
+    this._updateScopeHint();
+    sec.body.appendChild(this._scopeHint);
+
+    sec.body.appendChild(w.toggle(this.i18n.t('reader.mainContent'), reader.cfg.mainContentOnly !== false, function (on) {
+      reader.setMainContentOnly(on);
+      self._updateScopeHint();
+      self.ctx.saveConfig();
+    }));
+
+    sec.body.appendChild(w.toggle(this.i18n.t('reader.bigText'), reader.cfg.bigText, function (on) {
+      reader.setBigText(on);
+      self.ctx.saveConfig();
+    }));
+
+    sec.body.appendChild(w.range(this.i18n.t('reader.bigTextSize'), 20, 56, 2, reader.cfg.bigTextSize, function (v) {
+      reader.setBigTextSize(v);
+      self.ctx.saveConfig();
+    }, { integer: true, unit: 'px' }));
+
     sec.body.appendChild(w.toggle(this.i18n.t('reader.hover'), reader.cfg.hoverRead, function (v) {
       reader.setHoverRead(v);
       self.ctx.saveConfig();
@@ -181,6 +202,103 @@
       opts.push({ value: v.uri, label: v.name + '（' + v.lang + '）' });
     });
     return opts;
+  };
+
+  Toolbar.prototype._updateScopeHint = function () {
+    if (!this._scopeHint) return;
+    var scope = this.c.reader.getScope();
+    this._scopeHint.textContent = scope.detected
+      ? this.i18n.t('reader.scopeMain', { n: scope.length })
+      : this.i18n.t('reader.scopePage');
+  };
+
+  /* ---------- 页面导航 ---------- */
+
+  Toolbar.prototype._buildStructureSection = function () {
+    var self = this;
+    var sec = w.section(this.i18n.t('group.structure'), false);
+    if (!IL.structure) return sec.el;
+    var data = IL.structure.scan();
+
+    if (!data.headings.length && !data.landmarks.length && !data.links.length) {
+      sec.body.appendChild(w.h('p', 'il-notice', this.i18n.t('structure.none')));
+      return sec.el;
+    }
+
+    sec.body.appendChild(w.h('p', 'il-structure-summary',
+      this.i18n.t('structure.summary', { h: data.counts.headings, l: data.counts.landmarks, k: data.counts.links })));
+
+    var main = IL.content ? IL.content.findMain() : null;
+    if (data.quick && data.quick.length) {
+      var quickWrap = w.h('div', 'il-quick-links');
+      quickWrap.appendChild(w.h('span', 'il-quick-label', this.i18n.t('structure.quick')));
+      data.quick.forEach(function (item) {
+        var q = w.h('button', 'il-quick', item.text);
+        q.type = 'button';
+        q.addEventListener('click', function () { IL.structure.jump(item.el); });
+        quickWrap.appendChild(q);
+      });
+      sec.body.appendChild(quickWrap);
+    }
+    if (main && main.detected) {
+      sec.body.appendChild(w.row([
+        w.button(this.i18n.t('structure.jumpMain'), function () { IL.structure.jump(main.el); })
+      ]));
+    } else {
+      sec.body.appendChild(w.h('p', 'il-hint', this.i18n.t('structure.noMain')));
+    }
+
+    if (data.headings.length) {
+      var hWrap = w.h('div', 'il-nav-list');
+      data.headings.forEach(function (h) {
+        var row = w.h('div', 'il-nav-item');
+        var jump = w.h('button', 'il-nav-jump');
+        jump.type = 'button';
+        jump.setAttribute('aria-label', self.i18n.t('structure.jumpTo', { text: h.text }));
+        jump.appendChild(w.h('span', 'il-nav-level', 'H' + h.level));
+        jump.appendChild(w.h('span', 'il-nav-text', h.text));
+        jump.addEventListener('click', function () { IL.structure.jump(h.el); });
+        row.appendChild(jump);
+        var play = w.button('▶', function () { self.c.reader.readElement(h.el); }, {
+          ariaLabel: self.i18n.t('structure.play', { text: h.text })
+        });
+        play.className = 'il-nav-play';
+        row.appendChild(play);
+        hWrap.appendChild(row);
+      });
+      sec.body.appendChild(hWrap);
+    }
+
+    if (data.landmarks.length) {
+      var lm = w.h('div', 'il-landmarks');
+      data.landmarks.forEach(function (item) {
+        var label = self.i18n.t('structure.landmark.' + item.kind);
+        if (item.label && item.label !== label) label += ' · ' + item.label.slice(0, 18);
+        var b = w.h('button', 'il-landmark', label);
+        b.type = 'button';
+        b.addEventListener('click', function () { IL.structure.jump(item.el); });
+        lm.appendChild(b);
+      });
+      sec.body.appendChild(lm);
+    }
+
+    if (data.links.length) {
+      var det = document.createElement('details');
+      det.className = 'il-nav-details';
+      var sum = w.h('summary', '', this.i18n.t('structure.links', { n: data.links.length }));
+      det.appendChild(sum);
+      var list = w.h('div', 'il-link-list');
+      data.links.slice(0, 40).forEach(function (item) {
+        var b = w.h('button', 'il-link-item', item.text);
+        b.type = 'button';
+        b.addEventListener('click', function () { IL.structure.jump(item.el); });
+        list.appendChild(b);
+      });
+      det.appendChild(list);
+      sec.body.appendChild(det);
+    }
+
+    return sec.el;
   };
 
   /* ---------- 视觉 ---------- */
@@ -281,7 +399,7 @@
     sec.body.appendChild(w.select(this.i18n.t('captions.provider'), providerOptions, this.ctx.config.captions.provider, function (v) {
       self.ctx.config.captions.provider = v;
       self.ctx.saveConfig();
-    }));
+    }, { unavailable: this.i18n.t('captions.providerUnavailable') }));
 
     sec.body.appendChild(w.select(this.i18n.t('captions.source'), [
       { value: 'mic', label: this.i18n.t('captions.source.mic') },

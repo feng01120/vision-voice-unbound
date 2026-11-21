@@ -32,8 +32,10 @@ src/
     hash.js              #il= 解析/生成与白名单
     shortcuts.js         Alt+A/R/C
   modules/
-    reader.js            TTS：收集、分句、连读、指读、选区、高亮
+    content.js           正文识别：候选扫描、链接密度、分数与保守回退
+    reader.js            TTS：收集、分句、连读、指读、选区、句/词高亮、大字幕
     visual.js            缩放/主题/间距/阅读尺/纯文本/大指针
+    structure.js         页面导航：标题/地标/链接/便民入口与跳转定位
     presets.js           预设组合
     audit.js             11 条静态检查与 Markdown 报告
     captions/
@@ -65,7 +67,7 @@ script load
       IL.configNow = config
       dom.ensureShadowHost()          固定 id=inclusive-layer-host
       new Registry() + 注册 sherpa/web-speech/extension
-      new Reader / Visual / Captions
+      new Reader / Visual / Structure / Captions
       ctx.registry = registry         ← 面板渲染字幕区需要
       new Toolbar + init()
       applyHashConfig()
@@ -144,7 +146,7 @@ MV3 链路：
 | 文件 | 作用 |
 | --- | --- |
 | `tests/helpers.js` | jsdom 环境、语音/媒体/权限桩、加载 dist |
-| `tests/unit.test.js` | 26 项行为测试（使用 dist，改源码后先 build） |
+| `tests/unit.test.js` | 33 项行为测试（使用 dist，改源码后先 build） |
 | `server/test_units.py` | Origin、说话人上限、mock 推进 |
 | `tests/sherpa-mock.test.mjs` | 启 Python mock + Node WS 客户端，验证协议 |
 | `tests/sherpa-real.test.mjs` | 有模型才跑；验证真实识别与说话人 |

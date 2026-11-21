@@ -75,7 +75,8 @@
     return text + (opts && opts.unit ? opts.unit : '');
   }
 
-  function select(label, options, value, onChange) {
+  function select(label, options, value, onChange, opts) {
+    opts = opts || {};
     var wrap = h('label', 'il-select');
     if (label) wrap.appendChild(h('span', 'il-select-label', label));
     var sel = document.createElement('select');
@@ -84,7 +85,7 @@
       var o = document.createElement('option');
       o.value = opt.value;
       o.textContent = opt.label;
-      if (opt.disabled) { o.disabled = true; o.textContent = opt.label + '（当前浏览器不可用）'; }
+      if (opt.disabled) { o.disabled = true; o.textContent = opt.label + (opts.unavailable || ''); }
       if (String(opt.value) === String(value)) o.selected = true;
       sel.appendChild(o);
     });

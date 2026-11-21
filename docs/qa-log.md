@@ -1,7 +1,7 @@
-# 缺陷清理记录（3 轮 × 10 项 + 4 项追加）
+# 缺陷清理记录（0.2：3 轮 × 10 项 + 4 项追加；0.3：5 项）
 
 方法：每轮按不同风险面各查 10 项，先写可复现证据，再定位根因、修复、验证。不是“列一堆可能的问题”，
-每条都对应一次真实改动。第 3 轮结束后在回归中又追加 3 项，共 33 项。
+每条都对应一次真实改动。0.2 共 34 项；0.3 在正文/结构/词级高亮落地时又记录 5 项。
 
 验证命令：
 
@@ -13,7 +13,7 @@ IL_MODEL_DIR=... node tests/sherpa-real.test.mjs
 node tests/e2e.test.mjs
 ```
 
-最终结果：jsdom **27/27**、服务端 **6/6**、mock WS 通过、真实 14M 模型通过、Edge E2E 通过。
+最终结果：jsdom **33/33**、服务端 **6/6**、mock WS 通过、真实 14M 模型通过、Edge E2E 通过。
 扩展链路（offscreen/tabCapture）目前以代码审查为主，未纳入自动化。
 
 ---
@@ -85,6 +85,18 @@ node tests/e2e.test.mjs
 | 32 | 单独打开“文本间距”，字距/词距/段距仍是 0，没有达到 WCAG 1.4.12 的建议值 | 开关只改 `textSpacing` 布尔，默认间距值为 0，预设才填具体值 | 开启时补下限：行距 ≥1.5（实际 1.6）、字距 0.12em、词距 0.16em、段距 2em；已有更大值保留 | 新增文本间距下限单测（检查注入 CSS） |
 | 33 | 分享链接 `#il=transform:pinyin` 打开后要等第一句字幕才提示加载中文包 | hash 只写配置，没有触发预加载 | 初始化时若 transform 非 none，调用 `loadZhPack()`，成功后刷新字幕区 | 代码审查；jsdom 不加载脚本，未自动化 |
 | 34 | 打开“文本间距”、链接高亮、隐藏图片等视觉开关后刷新页面，设置又回到默认 | 视觉区两个 toggle 回调只改状态/重渲染，没有调用 `saveConfig()` | 文本间距与通用视觉 toggle 都补 `ctx.saveConfig()` | 代码审查；持久化通用路径已有测试覆盖 |
+
+---
+
+## v0.3.0：正文、结构、词级高亮（35–39）
+
+| # | 证据 | 根因 | 修复 | 验证 |
+| --- | --- | --- | --- | --- |
+| 35 | 面板一打开就报 `this._buildStructureSection is not a function`，整个工具条不可用 | `render()` 先接线，两个新方法还没实现 | 补齐 `_updateScopeHint` 与 `_buildStructureSection`；结构区在 `IL.structure` 缺失时安全返回空区 | 初始化、面板开合、结构导航单测 |
+| 36 | 页面导航只列出 `main`，`header/nav/footer` 地标全被过滤 | 结构扫描复用了朗读的 `IL.dom.isIgnored`，其中 `SKIP_TAGS` 明确跳过 NAV/HEADER/FOOTER | 结构扫描改用独立可见性判断：只排除隐藏、aria-hidden 与插件自身 UI | 结构单测（header/main/footer 地标 ≥2） |
+| 37 | 点“跳到标题”有时不聚焦，键盘用户不知道跳到了哪 | 用 `el.focus.length` 判断是否支持参数，函数 arity 不可靠 | 直接 `try focus({preventScroll:true})`，失败再 `focus()`；保留 2.6 秒描边 | 结构跳转单测检查 tabindex 与 outline |
+| 38 | 中文长句开词级高亮后整段没有逐词标黄；英文多句 chunk 与原文对不上 | 分句先 `trim()` 再拼接，句间空格/换行丢失，chunk 不再是原文连续片段；`map.text !== source` 直接返回 null | 按正则匹配位置切原文，chunk 保持为原文连续片段；映射改为“offset 命中 chunk 就用，否则在标准化文本里搜 chunk”；允许 innerText/textContent 块级空白差异 | 词级 Range 单测 + chunk 连续性断言（中英）；中文政务长文连读不回归 |
+| 39 | 套用 `gov`/`none` 后，朗读音量、字幕字号等仍残留上一个预设；低视力预设开了文本间距但字距/词距/段距为 0 | 预设只覆盖显式键，没有先复位 reader/captions；视觉预设也没走 1.4.12 下限 | 预设对 reader/captions 全组复位再覆盖；`textSpacing` 为真时补足行距/字距/词距/段距下限 | 政务预设单测（含复位）与既有低视力测试 |
 
 ---
 

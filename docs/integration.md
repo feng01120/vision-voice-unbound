@@ -8,7 +8,7 @@
 <script src="/assets/inclusive-layer/inclusive-layer.js"></script>
 ```
 
-- **不需要**单独引 CSS。`scripts/build.js` 会把 `src/styles.css` 内联成 `IL.css`，运行时用
+- **不需要**单独引 CSS。`scripts/build.js` 会把 `src/inclusive-layer.css` 内联成 `IL.css`，运行时用
   `adoptedStyleSheets` 注入 Shadow DOM；不支持构造样式表时回退 `<style>`。
 - 脚本默认在 `DOMContentLoaded` 后自动初始化。要覆盖配置，在脚本**之前**设置 `window.InclusiveLayerConfig`。
 - 同一脚本重复注入会跳过第二次初始化（`IL._instance` 守卫）；扩展注入也走同一入口。
@@ -49,6 +49,9 @@
 | `reader.rate` / `volume` / `voiceURI` | `1` / `1` / `''` | 语速、音量、系统语音 URI |
 | `reader.chunk` / `maxChunk` | `true` / `160` | 长文本按句切分，规避单条朗读被截断 |
 | `reader.skipHidden` | `true` | 跳过不可见节点 |
+| `reader.mainContentOnly` | `true` | 连读只读识别出的正文；识别没把握时自动回退整页 |
+| `reader.bigText` | `false` | 朗读跟随大字幕浮层；适合政务大厅、老年用户 |
+| `reader.bigTextSize` | `32` | 大字幕字号，运行时限制 `20–56px` |
 | `visual.zoomMode` | `'page'` | `page` 整页缩放；`text` 逐元素字号（不改 fixed 定位） |
 | `visual.zoom` | `1` | `0.8–2` |
 | `visual.theme` | `'default'` | `default` / `contrast` / `dark` / `yellow` / `grayscale` |
@@ -89,16 +92,23 @@ InclusiveLayer.init(config)      // 重建实例并返回 public API
 InclusiveLayer.open()            // 打开面板
 InclusiveLayer.close()
 InclusiveLayer.toggle()
-InclusiveLayer.state()           // { initialized, panelOpen, reader, captionsRunning, provider, theme, zoom, preset, zhPack, ... }
+InclusiveLayer.state()           // { initialized, panelOpen, reader, content, scope, bigText, captionsRunning, provider, theme, zoom, preset, zhPack, ... }
 InclusiveLayer.speak(text)       // 朗读任意文本（不依赖页面 DOM）
 InclusiveLayer.stopSpeaking()
+InclusiveLayer.findMain()        // { el, detected, length, reason }；detected=false 时 el=body
+InclusiveLayer.describeContent() // { detected, length, tag, reason }，适合埋点/提示
+InclusiveLayer.readMain()        // 从识别出的正文开始朗读
+InclusiveLayer.setMainContentOnly(on)
+InclusiveLayer.setBigText(on)
+InclusiveLayer.scanStructure()   // { headings, landmarks, links, quick, counts }
+InclusiveLayer.jumpTo(el)        // 滚动到元素、临时聚焦并显示 2.6 秒定位描边
 InclusiveLayer.startCaptions()   // 供页面按钮/扩展调用
 InclusiveLayer.stopCaptions()
 InclusiveLayer.getTranscript()   // [{ text, speaker, time }]
 InclusiveLayer.audit()           // 结构化自检结果
 InclusiveLayer.loadZhPack()      // Promise；加载拼音/简繁数据
 InclusiveLayer.setTheme(name)
-InclusiveLayer.setPreset(name)   // none/lowVision/dyslexia/senior/deaf/photosensitive
+InclusiveLayer.setPreset(name)   // none/lowVision/dyslexia/senior/gov/deaf/photosensitive
 InclusiveLayer.reset()
 InclusiveLayer.destroy()
 InclusiveLayer.registerProvider(provider)
@@ -122,6 +132,7 @@ InclusiveLayer.version
 | `visual:zoom` | `{ zoom }` | 缩放变化 |
 | `visual:theme` | `{ theme }` | 主题变化 |
 | `reader:state` | `{ state, index, total }` | 朗读开始/暂停/结束 |
+| `reader:scope` | `{ detected, length, reason, count }` | 开始连读、确定正文范围后 |
 | `reader:advance` | `{ index, total, text }` | 读到下一段 |
 | `reader:voices` | 语音列表 | 系统语音就绪 |
 | `reader:unsupported` | — | 浏览器无 `speechSynthesis` |
@@ -137,6 +148,7 @@ InclusiveLayer.version
 
 白名单键：`preset`、`theme`、`zoom`、`zoomMode`、`caps`、`size`、`pos`、`transform`、`display`、`ruler`。
 值逐个校验（主题/预设/字号/位置/变换均是固定枚举，`zoom` 限制 `0.8–2`），未知键直接丢弃。
+预设新增 `gov`（政务便民），分享 `#il=preset:gov` 即可让老人打开正文优先、大字幕与放慢语速。
 
 隐私设计：`caps:1` 不再静默申请麦克风。扩展桥可直接启动；其他 Provider 只有
 `navigator.permissions.query({name:'microphone'})` 返回 `granted` 时才自动开始，否则只打开面板并提示用户点击。
@@ -151,6 +163,14 @@ InclusiveLayer.version
 | `data-a11y-ignore` | 同上，适合广告、推荐位、第三方挂件 |
 | `.a11y-hide` | 兼容旧约定，作用同上 |
 | `lang` | 页面/局部语言，影响语音选择与自检 |
+| `<main>` / `<article>` / `#zoom` / `.TRS_Editor` | 帮助正文识别定位；识别不确定时仍回退整页 |
+| `h1–h6` 层级 | 页面导航按层级列出；只用加粗段落会缺失导航项 |
+| `aria-label` / `title` | 作为地标、链接的可读名称；朗读这些元素时优先读它 |
+| 链接文本写清目的 | “下载申请表”比“点击这里”更利于页面导航与自检 |
+
+政务站点建议：正文容器保留语义标签或模板自带的 `.TRS_Editor` / `#UCAP-CONTENT` / `.pages_content`；
+页脚“咨询电话 / 联系我们”使用真实链接文本；正文中的“申请材料 / 办理条件 / 在线办理”等入口会被
+“便民入口”优先浮出。
 
 工具条不能替站点补语义。图片、图标按钮、非语义容器仍需内容方按上表标注。
 
@@ -158,6 +178,8 @@ InclusiveLayer.version
 
 - **React/Vue/Svelte**：在应用挂载后引入脚本即可；不需要把工具条塞进组件树。卸载页面时调 `destroy()`。
 - **SPA 路由**：路由切换后 Shadow host 仍在，无需重新初始化；若页面整体替换了 `<body>`，调用 `init()` 重建。
+  页面导航与正文识别在**打开面板 / 开始连读时**重新扫描；路由切换后建议关掉再打开面板，或调用
+  `InclusiveLayer.open()` 刷新导航快照。当前不做 DOM 变动自动跟随，避免在长页上反复全文档扫描。
 - **多实例**：同一页面只支持一个实例（固定 host id）；需要多套配置时用不同页面或 iframe。
 - **iframe**：工具条只作用于当前文档；跨域 iframe 需各自接入。
 

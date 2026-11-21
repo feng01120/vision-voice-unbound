@@ -8,7 +8,7 @@
 (function (global, IL) {
   'use strict';
 
-  IL.version = '0.2.0';
+  IL.version = '0.3.0';
   IL._instance = null;
 
   // 记录脚本自身地址，供中文增强包按相对路径加载
@@ -66,6 +66,7 @@
     var controllers = {
       reader: new IL.modules.Reader(ctx),
       visual: new IL.modules.Visual(ctx),
+      structure: new IL.modules.Structure(ctx),
       captions: new IL.modules.Captions(ctx, registry)
     };
     ctx.registry = registry;

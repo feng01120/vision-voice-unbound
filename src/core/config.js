@@ -43,7 +43,12 @@
       chunk: true,
       maxChunk: 160,
       // 跳过不可见节点
-      skipHidden: true
+      skipHidden: true,
+      // 自动识别正文，连读时跳过导航/页头/页脚/侧栏；识别把握不足时自动回退整页
+      mainContentOnly: true,
+      // 低视力大字幕：朗读时在页面顶部显示当前句子
+      bigText: false,
+      bigTextSize: 32
     },
 
     visual: {

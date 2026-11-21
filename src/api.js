@@ -81,6 +81,9 @@
       zoom: c.visual.cfg.zoom,
       zoomMode: c.visual.cfg.zoomMode,
       preset: inst.ctx.currentPreset,
+      content: IL.describeContent(),
+      scope: c.reader.getScope ? c.reader.getScope() : null,
+      bigText: !!(c.reader.cfg && c.reader.cfg.bigText),
       zhPack: !!(IL.zh && IL.zh.ready)
     };
   };
@@ -88,6 +91,21 @@
   /** 朗读一段外部文本（不依赖页面 DOM） */
   IL.speak = function (text) { ensure().controllers.reader.readText(text); return IL; };
   IL.stopSpeaking = function () { if (IL._instance) IL._instance.controllers.reader.stop(); return IL; };
+
+  /** 正文识别：返回 { detected, length, tag, reason }，供接入方做埋点/提示 */
+  IL.describeContent = function () { return IL.content ? IL.content.describe() : { detected: false, length: 0, tag: 'body', reason: 'no-content-module' }; };
+  IL.findMain = function () { return IL.content ? IL.content.findMain() : { el: document.body, detected: false, length: 0, reason: 'no-content-module' }; };
+  IL.readMain = function () {
+    var main = IL.findMain();
+    if (main && main.el) ensure().controllers.reader.readElement(main.el);
+    return IL;
+  };
+  IL.setMainContentOnly = function (on) { ensure().controllers.reader.setMainContentOnly(on); return IL; };
+  IL.setBigText = function (on) { ensure().controllers.reader.setBigText(on); return IL; };
+
+  /** 页面结构导航：标题 / 地标 / 链接，返回纯数据列表（元素引用供 jump 使用） */
+  IL.scanStructure = function () { return IL.structure ? IL.structure.scan() : { headings: [], landmarks: [], links: [], quick: [], counts: { headings: 0, landmarks: 0, links: 0, quick: 0 } }; };
+  IL.jumpTo = function (el) { return IL.structure ? IL.structure.jump(el) : false; };
 
   /** 字幕：启动 / 停止（供扩展注入、页面自定义按钮调用） */
   IL.startCaptions = function () { ensure().controllers.captions.start(); return IL; };
@@ -159,6 +177,9 @@
       setTheme: IL.setTheme, setPreset: IL.setPreset,
       reset: IL.reset, destroy: IL.destroy, state: IL.state,
       speak: IL.speak, stopSpeaking: IL.stopSpeaking,
+      describeContent: IL.describeContent, findMain: IL.findMain, readMain: IL.readMain,
+      setMainContentOnly: IL.setMainContentOnly, setBigText: IL.setBigText,
+      scanStructure: IL.scanStructure, jumpTo: IL.jumpTo,
       startCaptions: IL.startCaptions, stopCaptions: IL.stopCaptions,
       getTranscript: IL.getTranscript, audit: IL.audit,
       loadZhPack: IL.loadZhPack,

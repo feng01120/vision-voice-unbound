@@ -2,6 +2,34 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/) 与 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.3.0] - 2026-11-21
+
+从“功能齐全”推进到“政务长页真正好用”：正文识别、页面结构导航、词级朗读高亮、大字幕、政务便民预设与便民入口。主包增长到约 199.9 KiB（gzip 53.1 KiB），接受体积换取长页可用性。
+
+### 新增
+
+- **正文识别** `src/modules/content.js`：候选覆盖 `main` / `[role=main]` / `article`、`#content` / `.article-content` 等通用容器，以及 `#zoom`、`.TRS_Editor`、`#UCAP-CONTENT`、`.pages_content`、`.news_content`、`.detail_content` 等政务建站常见容器；正文至少 500 字、链接文字占比不超过 0.42，按文本长度、段落、标题、链接密度评分；最高分不足 1000 时回退 `document.body`，不牺牲整页可读。
+- **页面结构导航** `src/modules/structure.js`：扫描 `h1–h6`、`main/header/footer/nav/aside` 与 ARIA 地标、最多 120 条链接；识别“办事指南 / 申请材料 / 在线办理 / 咨询电话 / 联系我们”等便民入口，政务页优先浮出；跳转滚动到视口中央、临时 `tabindex=-1` 聚焦并显示 2.6 秒黄色描边。
+- **词级朗读高亮**：基于 `CSS Custom Highlight API`，把当前朗读 chunk 映射回 DOM 文本节点 Range，`onboundary` 时逐词标黄；`Intl.Segmenter` 中文分词，缺失时回退汉字单字/拉丁词正则；浏览器不支持时静默退回整段描边。
+- **大字幕**：朗读跟随浮层，固定顶部居中、深色底、20–56px 可调，默认 `aria-hidden` 不干扰读屏；与实时字幕模块区分，后者用于听障识别。
+- **政务便民预设 `gov`**：正文优先、语速 0.9、字号 1.15、行距 1.7、链接高亮、大指针、大字幕 34px、字幕 xl；分享 `#il=preset:gov` 可直接打开。
+- **工具条新增**：朗读区显示正文范围提示、“仅读正文”开关、大字幕开关与字号滑块；“页面导航”分组含便民入口、跳到正文、标题（可读/可跳）、地标、链接折叠列表。
+- **公开 API**：`findMain`、`describeContent`、`readMain`、`setMainContentOnly`、`setBigText`、`scanStructure`、`jumpTo`；`state()` 增加 `content`、`scope`、`bigText`。
+- **事件**：开始连读时发 `reader:scope { detected, length, reason, count }`。
+
+### 修复
+
+- 工具条 `render()` 新增结构区但两个方法未实现，面板渲染会抛错——补齐 `_updateScopeHint` / `_buildStructureSection`。
+- 页面导航误用朗读的 `isIgnored`，把 `header/nav/footer` 地标全部过滤——结构扫描改为独立的可见性判断，允许站点框架进入导航。
+- 结构跳转用 `el.focus.length` 判断参数，函数 arity 不可靠——改为直接 `try focus({preventScroll:true})` 再回退。
+- 分句先 `trim()` 再拼接，英文句间空格与换行被吞，chunk 不再等于原文连续片段，词级高亮整段失效——改为按正则匹配位置切原文，chunk 保持为原文连续片段；映射允许 `innerText` 与 `textContent` 的块级空白差异。
+- 预设 `none` 只复位视觉、不复位朗读/字幕；低视力预设开启文本间距但字距/词距/段距仍为 0——预设改为全组复位，并补 WCAG 1.4.12 下限。
+
+### 测试
+
+- jsdom 33 项：新增正文识别（通用 main + 政务 `#zoom`）、页面结构扫描/跳转/便民入口、政务预设、大字幕、词级 Range 与清理。
+- Edge E2E 增加政务模式与页面导航断言；服务端 6 项、mock WS、真实模型链路保持通过。
+
 ## [0.2.0] - 2026-11-21
 
 从“能跑的工具条”升级为可长期维护的无障碍增强层：样式真正进 Shadow DOM、实时字幕三条路线打通、加入中文包/自检/预设，并用自动化测试与三轮缺陷清理固定行为。

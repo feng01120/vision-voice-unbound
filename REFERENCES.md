@@ -35,6 +35,8 @@
 | WAI-ARIA Authoring Practices | https://www.w3.org/WAI/ARIA/apg/ | 开关、对话框、状态消息等模式 |
 | MDN：SpeechRecognition | https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition | Web Speech 识别接口与兼容性 |
 | MDN：SpeechSynthesis | https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis | TTS 语音、语速、事件 |
+| MDN：CSS Custom Highlight API | https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API | 词级朗读高亮；不支持时退回整段描边 |
+| MDN：Intl.Segmenter | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter | 中文词级切分；缺失时回退汉字/拉丁词正则 |
 | MDN：Web Audio API | https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API | `AudioContext`、`ScriptProcessor`、PCM 转换 |
 | Chrome：tabCapture | https://developer.chrome.com/docs/extensions/reference/api/tabCapture | 标签页音频采集与 offscreen 文档 |
 | Chrome：Offscreen API | https://developer.chrome.com/docs/extensions/reference/api/offscreen | MV3 后台页不能直接采集时的替代 |

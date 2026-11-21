@@ -1,8 +1,8 @@
-/*! inclusive-layer v0.2.0 | MIT | 可嵌入网页的无障碍增强层：朗读、视觉辅助、页面自检，以及可插拔的本地实时字幕（浏览器识别 / sherpa-onnx / 标签页音频扩展）。零运行时依赖。 */
+/*! inclusive-layer v0.3.0 | MIT | 可嵌入网页的无障碍增强层：朗读、视觉辅助、页面自检，以及可插拔的本地实时字幕（浏览器识别 / sherpa-onnx / 标签页音频扩展）。零运行时依赖。 */
 
 /* ===== inline css ===== */
 (function (IL) {
-  IL.css = "/* inclusive-layer · Shadow DOM 内 UI 样式\n * 构建时会被内联进 dist/inclusive-layer.js（IL.css），因此只需一条脚本即可接入。\n */\n\n/* ---------- 悬浮入口 ---------- */\n.il-float-entry {\n  position: fixed;\n  right: 16px;\n  bottom: 16px;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  min-height: 48px;\n  padding: 10px 16px;\n  border-radius: 999px;\n  border: 2px solid #fff;\n  background: #0b57d0;\n  color: #fff;\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n  box-shadow: 0 6px 22px rgba(0, 0, 0, .32);\n  pointer-events: auto;\n  z-index: 2147483000;\n  font-family: system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n}\n.il-float-entry:hover { background: #0a4bb5; }\n.il-float-entry:focus-visible { outline: 3px solid #ffbf00; outline-offset: 3px; }\n.il-float-icon { font-size: 16px; line-height: 1; }\n\n/* ---------- 面板 ---------- */\n.il-panel {\n  position: fixed;\n  top: 12px;\n  right: 12px;\n  width: 368px;\n  max-width: calc(100vw - 24px);\n  max-height: calc(100vh - 24px);\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  background: #fff;\n  color: #1b1b1b;\n  border: 1px solid #dfe3e8;\n  border-radius: 14px;\n  box-shadow: 0 12px 40px rgba(0, 0, 0, .28);\n  padding: 14px;\n  box-sizing: border-box;\n  pointer-events: auto;\n  z-index: 2147483001;\n  font-family: system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n  font-size: 14px;\n  line-height: 1.6;\n  text-align: left;\n}\n\n.il-head { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }\n.il-head-text { flex: 1; min-width: 0; }\n.il-title { font-size: 16px; font-weight: 700; }\n.il-subtitle { font-size: 12px; color: #5f6368; margin-top: 2px; }\n.il-close {\n  flex: none;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  font-size: 20px;\n  line-height: 1;\n  border-radius: 50%;\n  border: 1px solid #c9ced6;\n  background: #fff;\n  color: #1b1b1b;\n  cursor: pointer;\n}\n.il-close:hover { background: #f1f3f4; }\n\n/* ---------- 折叠分组 ---------- */\n.il-section {\n  border: 1px solid #e3e6ea;\n  border-radius: 12px;\n  margin: 8px 0;\n  padding: 0 10px 10px;\n  background: #fbfcfd;\n}\n.il-section-title {\n  cursor: pointer;\n  list-style: none;\n  font-size: 13px;\n  font-weight: 700;\n  color: #0b57d0;\n  padding: 10px 2px;\n  margin: 0;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  min-height: 40px;\n  box-sizing: border-box;\n}\n.il-section-title::-webkit-details-marker { display: none; }\n.il-section-title::after { content: '⌄'; font-size: 14px; color: #5f6368; }\n.il-section[open] .il-section-title::after { content: '⌃'; }\n.il-section-body { padding-top: 2px; }\n\n/* ---------- 通用控件 ---------- */\n.il-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }\n\n.il-btn {\n  appearance: none;\n  min-height: 36px;\n  padding: 7px 12px;\n  border: 1px solid #0b57d0;\n  border-radius: 8px;\n  background: #fff;\n  color: #0b57d0;\n  font-size: 13px;\n  font-weight: 500;\n  cursor: pointer;\n  pointer-events: auto;\n  font-family: inherit;\n}\n.il-btn:hover { background: #e8f0fe; }\n.il-btn:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n.il-btn-primary { background: #0b57d0; color: #fff; }\n.il-btn-primary:hover { background: #0a4bb5; }\n\n.il-chips { display: flex; flex-wrap: wrap; gap: 6px; }\n.il-chip {\n  min-height: 32px;\n  padding: 5px 10px;\n  border-radius: 999px;\n  border: 1px solid #c9ced6;\n  background: #fff;\n  color: #1b1b1b;\n  font-size: 12px;\n  cursor: pointer;\n  font-family: inherit;\n}\n.il-chip.is-active { background: #0b57d0; border-color: #0b57d0; color: #fff; }\n.il-chip:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n\n.il-toggle { display: flex; align-items: center; gap: 10px; margin: 6px 0; min-height: 40px; }\n.il-switch {\n  flex: none;\n  width: 44px;\n  height: 26px;\n  border-radius: 999px;\n  border: 1px solid #9aa0a6;\n  background: #e8eaed;\n  position: relative;\n  cursor: pointer;\n  padding: 0;\n}\n.il-switch[aria-checked=\"true\"] { background: #0b57d0; border-color: #0b57d0; }\n.il-switch-dot {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, .3);\n  transition: left .15s ease;\n}\n.il-switch[aria-checked=\"true\"] .il-switch-dot { left: 20px; }\n.il-switch:focus-visible { outline: 3px solid #ffbf00; outline-offset: 2px; }\n.il-toggle-label { font-size: 13px; }\n\n.il-range { display: block; margin: 10px 0; }\n.il-range-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }\n.il-range-label { font-size: 13px; }\n.il-range-value { font-size: 12px; color: #5f6368; font-variant-numeric: tabular-nums; }\n.il-range input[type=\"range\"] { width: 100%; accent-color: #0b57d0; height: 28px; }\n.il-range input[type=\"range\"]:focus-visible { outline: 3px solid #ffbf00; outline-offset: 2px; }\n\n.il-select, .il-field { display: block; margin: 10px 0; }\n.il-select-label, .il-field-label { display: block; font-size: 13px; margin-bottom: 4px; }\n.il-select select, .il-input {\n  width: 100%;\n  min-height: 36px;\n  padding: 7px 8px;\n  border: 1px solid #c9ced6;\n  border-radius: 8px;\n  background: #fff;\n  color: #1b1b1b;\n  font-size: 13px;\n  font-family: inherit;\n  box-sizing: border-box;\n}\n.il-select select:focus-visible, .il-input:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n\n.il-zoom-row { align-items: center; }\n.il-zoom-value { min-width: 56px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }\n\n.il-hint { font-size: 12px; color: #5f6368; margin: 6px 0; line-height: 1.6; }\n.il-notice {\n  font-size: 12px;\n  color: #5f6368;\n  background: #f1f3f4;\n  border-left: 3px solid #f9ab00;\n  border-radius: 6px;\n  padding: 8px;\n  margin: 8px 0;\n  line-height: 1.6;\n}\n.il-progress { font-size: 12px; color: #0b57d0; min-height: 18px; margin: 4px 0; font-variant-numeric: tabular-nums; }\n.il-help-text { font-size: 12px; color: #3c4043; line-height: 1.7; margin: 8px 0; }\n.il-version { font-size: 11px; color: #80868b; margin-top: 8px; }\n\n.il-kbd {\n  display: inline-block;\n  min-width: 56px;\n  padding: 2px 6px;\n  border: 1px solid #c9ced6;\n  border-bottom-width: 2px;\n  border-radius: 6px;\n  background: #fff;\n  font-size: 11px;\n  font-family: ui-monospace, Menlo, Consolas, monospace;\n  text-align: center;\n  color: #3c4043;\n}\n.il-shortcuts { margin: 6px 0; }\n.il-shortcut-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }\n.il-shortcut-label { font-size: 12px; color: #3c4043; }\n\n/* ---------- 页面自检 ---------- */\n.il-audit { margin-top: 8px; }\n.il-audit-summary { font-size: 12px; font-weight: 600; color: #b06000; margin: 8px 0; }\n.il-ok { font-size: 12px; color: #137333; margin: 8px 0; }\n.il-audit-list { max-height: 240px; overflow-y: auto; border-top: 1px solid #eceff1; }\n.il-audit-item { padding: 8px 0; border-bottom: 1px solid #eceff1; }\n.il-audit-title { font-size: 12px; font-weight: 600; }\n.il-audit-sample { font-size: 11px; color: #5f6368; margin-top: 2px; word-break: break-all; }\n\n/* ---------- 实时字幕浮层 ---------- */\n.il-cap {\n  position: fixed;\n  left: 50%;\n  transform: translateX(-50%);\n  width: min(760px, 94vw);\n  background: rgba(17, 17, 17, .92);\n  color: #fff;\n  border-radius: 14px;\n  padding: 8px 12px 10px;\n  box-sizing: border-box;\n  pointer-events: auto;\n  z-index: 2147483002;\n  font-family: system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n  text-align: left;\n  box-shadow: 0 8px 28px rgba(0, 0, 0, .35);\n}\n.il-cap[data-position=\"bottom\"] { bottom: 16px; }\n.il-cap[data-position=\"top\"] { top: 16px; }\n\n.il-cap-bar {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin-bottom: 6px;\n  min-height: 32px;\n}\n.il-cap-drag {\n  width: 32px;\n  height: 28px;\n  border: 1px solid rgba(255, 255, 255, .25);\n  background: rgba(255, 255, 255, .08);\n  color: #fff;\n  border-radius: 6px;\n  cursor: grab;\n  font-size: 14px;\n  line-height: 1;\n  padding: 0;\n}\n.il-cap-btn {\n  min-height: 28px;\n  padding: 4px 9px;\n  border: 1px solid rgba(255, 255, 255, .35);\n  background: transparent;\n  color: #fff;\n  border-radius: 6px;\n  font-size: 12px;\n  cursor: pointer;\n  font-family: inherit;\n}\n.il-cap-btn:hover { background: rgba(255, 255, 255, .16); }\n.il-cap-btn:focus-visible, .il-cap-drag:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n\n.il-cap-notice {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  color: #ffe08a;\n  background: rgba(255, 255, 255, .06);\n  border-radius: 6px;\n  padding: 6px 8px;\n  margin: 4px 0 6px;\n}\n.il-cap-notice[hidden] { display: none; }\n\n.il-cap-list {\n  max-height: 180px;\n  overflow-y: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  line-height: 1.6;\n  scrollbar-width: thin;\n}\n.il-cap[data-mode=\"latest\"] .il-cap-list { max-height: 120px; }\n\n.il-cap-final { font-weight: 600; }\n.il-cap-interim { color: rgba(255, 255, 255, .75); font-style: italic; }\n.il-cap-empty { font-size: 12px; color: rgba(255, 255, 255, .6); padding: 4px 0; }\n.il-cap-empty[hidden] { display: none; }\n\n.il-cap-speaker {\n  display: inline-block;\n  margin-right: 6px;\n  padding: 1px 7px;\n  border-radius: 999px;\n  border: 0;\n  font-size: .72em;\n  font-weight: 600;\n  color: #fff;\n  cursor: pointer;\n  vertical-align: baseline;\n  font-family: inherit;\n}\n.il-cap-speaker.is-repeat { opacity: .62; }\n.il-cap-speaker:focus-visible { outline: 2px solid #ffbf00; outline-offset: 1px; }\n.spk0 { background: #1a73e8; }\n.spk1 { background: #188038; }\n.spk2 { background: #b06000; }\n.spk3 { background: #8430ce; }\n.spk4 { background: #c5221f; }\n.spk5 { background: #007b83; }\n\n.il-cap-text ruby { ruby-position: over; }\n.il-cap-text rt { font-size: .52em; color: #ffe08a; font-weight: 400; }\n\n.il-cap[data-size=\"sm\"] .il-cap-list { font-size: 14px; }\n.il-cap[data-size=\"md\"] .il-cap-list { font-size: 16px; }\n.il-cap[data-size=\"lg\"] .il-cap-list { font-size: 19px; }\n.il-cap[data-size=\"xl\"] .il-cap-list { font-size: 23px; }\n\n.il-sr-only {\n  position: absolute !important;\n  width: 1px; height: 1px;\n  padding: 0; margin: -1px;\n  overflow: hidden;\n  clip: rect(0 0 0 0);\n  white-space: nowrap;\n  border: 0;\n}\n\n/* ---------- 追踪层（十字准线 / 大指针 / 阅读尺） ---------- */\n.il-tracker { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }\n.il-line-h { position: absolute; left: 0; right: 0; height: 2px; background: rgba(11, 87, 208, .45); }\n.il-line-v { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(11, 87, 208, .45); }\n.il-cursor-dot {\n  position: absolute;\n  width: 30px;\n  height: 30px;\n  border: 3px solid #0b57d0;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  box-shadow: 0 0 0 2px rgba(255, 255, 255, .8);\n  background: rgba(11, 87, 208, .12);\n}\n.il-ruler {\n  position: fixed;\n  left: 0;\n  right: 0;\n  background: rgba(255, 214, 0, .32);\n  border-top: 1px solid rgba(0, 0, 0, .18);\n  border-bottom: 1px solid rgba(0, 0, 0, .18);\n  pointer-events: none;\n}\n\n/* ---------- Toast ---------- */\n.il-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 92px;\n  transform: translateX(-50%) translateY(8px);\n  max-width: 80vw;\n  background: rgba(32, 33, 36, .95);\n  color: #fff;\n  font-size: 13px;\n  padding: 8px 14px;\n  border-radius: 10px;\n  opacity: 0;\n  transition: opacity .22s, transform .22s;\n  pointer-events: none;\n  z-index: 2147483003;\n}\n.il-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }\n\n/* ---------- 响应式与动效偏好 ---------- */\n@media (max-width: 480px) {\n  .il-panel { width: calc(100vw - 16px); right: 8px; top: 8px; max-height: calc(100vh - 16px); }\n  .il-cap { width: calc(100vw - 16px); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .il-switch-dot, .il-toast { transition: none; }\n}\n";
+  IL.css = "/* inclusive-layer · Shadow DOM 内 UI 样式\n * 构建时会被内联进 dist/inclusive-layer.js（IL.css），因此只需一条脚本即可接入。\n */\n\n/* ---------- 悬浮入口 ---------- */\n.il-float-entry {\n  position: fixed;\n  right: 16px;\n  bottom: 16px;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  min-height: 48px;\n  padding: 10px 16px;\n  border-radius: 999px;\n  border: 2px solid #fff;\n  background: #0b57d0;\n  color: #fff;\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n  box-shadow: 0 6px 22px rgba(0, 0, 0, .32);\n  pointer-events: auto;\n  z-index: 2147483000;\n  font-family: system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n}\n.il-float-entry:hover { background: #0a4bb5; }\n.il-float-entry:focus-visible { outline: 3px solid #ffbf00; outline-offset: 3px; }\n.il-float-icon { font-size: 16px; line-height: 1; }\n\n/* ---------- 面板 ---------- */\n.il-panel {\n  position: fixed;\n  top: 12px;\n  right: 12px;\n  width: 368px;\n  max-width: calc(100vw - 24px);\n  max-height: calc(100vh - 24px);\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  background: #fff;\n  color: #1b1b1b;\n  border: 1px solid #dfe3e8;\n  border-radius: 14px;\n  box-shadow: 0 12px 40px rgba(0, 0, 0, .28);\n  padding: 14px;\n  box-sizing: border-box;\n  pointer-events: auto;\n  z-index: 2147483001;\n  font-family: system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n  font-size: 14px;\n  line-height: 1.6;\n  text-align: left;\n}\n\n.il-head { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }\n.il-head-text { flex: 1; min-width: 0; }\n.il-title { font-size: 16px; font-weight: 700; }\n.il-subtitle { font-size: 12px; color: #5f6368; margin-top: 2px; }\n.il-close {\n  flex: none;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  font-size: 20px;\n  line-height: 1;\n  border-radius: 50%;\n  border: 1px solid #c9ced6;\n  background: #fff;\n  color: #1b1b1b;\n  cursor: pointer;\n}\n.il-close:hover { background: #f1f3f4; }\n\n/* ---------- 折叠分组 ---------- */\n.il-section {\n  border: 1px solid #e3e6ea;\n  border-radius: 12px;\n  margin: 8px 0;\n  padding: 0 10px 10px;\n  background: #fbfcfd;\n}\n.il-section-title {\n  cursor: pointer;\n  list-style: none;\n  font-size: 13px;\n  font-weight: 700;\n  color: #0b57d0;\n  padding: 10px 2px;\n  margin: 0;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  min-height: 40px;\n  box-sizing: border-box;\n}\n.il-section-title::-webkit-details-marker { display: none; }\n.il-section-title::after { content: '⌄'; font-size: 14px; color: #5f6368; }\n.il-section[open] .il-section-title::after { content: '⌃'; }\n.il-section-body { padding-top: 2px; }\n\n/* ---------- 通用控件 ---------- */\n.il-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }\n\n.il-btn {\n  appearance: none;\n  min-height: 36px;\n  padding: 7px 12px;\n  border: 1px solid #0b57d0;\n  border-radius: 8px;\n  background: #fff;\n  color: #0b57d0;\n  font-size: 13px;\n  font-weight: 500;\n  cursor: pointer;\n  pointer-events: auto;\n  font-family: inherit;\n}\n.il-btn:hover { background: #e8f0fe; }\n.il-btn:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n.il-btn-primary { background: #0b57d0; color: #fff; }\n.il-btn-primary:hover { background: #0a4bb5; }\n\n.il-chips { display: flex; flex-wrap: wrap; gap: 6px; }\n.il-chip {\n  min-height: 32px;\n  padding: 5px 10px;\n  border-radius: 999px;\n  border: 1px solid #c9ced6;\n  background: #fff;\n  color: #1b1b1b;\n  font-size: 12px;\n  cursor: pointer;\n  font-family: inherit;\n}\n.il-chip.is-active { background: #0b57d0; border-color: #0b57d0; color: #fff; }\n.il-chip:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n\n.il-toggle { display: flex; align-items: center; gap: 10px; margin: 6px 0; min-height: 40px; }\n.il-switch {\n  flex: none;\n  width: 44px;\n  height: 26px;\n  border-radius: 999px;\n  border: 1px solid #9aa0a6;\n  background: #e8eaed;\n  position: relative;\n  cursor: pointer;\n  padding: 0;\n}\n.il-switch[aria-checked=\"true\"] { background: #0b57d0; border-color: #0b57d0; }\n.il-switch-dot {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, .3);\n  transition: left .15s ease;\n}\n.il-switch[aria-checked=\"true\"] .il-switch-dot { left: 20px; }\n.il-switch:focus-visible { outline: 3px solid #ffbf00; outline-offset: 2px; }\n.il-toggle-label { font-size: 13px; }\n\n.il-range { display: block; margin: 10px 0; }\n.il-range-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }\n.il-range-label { font-size: 13px; }\n.il-range-value { font-size: 12px; color: #5f6368; font-variant-numeric: tabular-nums; }\n.il-range input[type=\"range\"] { width: 100%; accent-color: #0b57d0; height: 28px; }\n.il-range input[type=\"range\"]:focus-visible { outline: 3px solid #ffbf00; outline-offset: 2px; }\n\n.il-select, .il-field { display: block; margin: 10px 0; }\n.il-select-label, .il-field-label { display: block; font-size: 13px; margin-bottom: 4px; }\n.il-select select, .il-input {\n  width: 100%;\n  min-height: 36px;\n  padding: 7px 8px;\n  border: 1px solid #c9ced6;\n  border-radius: 8px;\n  background: #fff;\n  color: #1b1b1b;\n  font-size: 13px;\n  font-family: inherit;\n  box-sizing: border-box;\n}\n.il-select select:focus-visible, .il-input:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n\n.il-zoom-row { align-items: center; }\n.il-zoom-value { min-width: 56px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }\n\n.il-hint { font-size: 12px; color: #5f6368; margin: 6px 0; line-height: 1.6; }\n.il-notice {\n  font-size: 12px;\n  color: #5f6368;\n  background: #f1f3f4;\n  border-left: 3px solid #f9ab00;\n  border-radius: 6px;\n  padding: 8px;\n  margin: 8px 0;\n  line-height: 1.6;\n}\n.il-progress { font-size: 12px; color: #0b57d0; min-height: 18px; margin: 4px 0; font-variant-numeric: tabular-nums; }\n.il-help-text { font-size: 12px; color: #3c4043; line-height: 1.7; margin: 8px 0; }\n.il-version { font-size: 11px; color: #80868b; margin-top: 8px; }\n\n.il-kbd {\n  display: inline-block;\n  min-width: 56px;\n  padding: 2px 6px;\n  border: 1px solid #c9ced6;\n  border-bottom-width: 2px;\n  border-radius: 6px;\n  background: #fff;\n  font-size: 11px;\n  font-family: ui-monospace, Menlo, Consolas, monospace;\n  text-align: center;\n  color: #3c4043;\n}\n.il-shortcuts { margin: 6px 0; }\n.il-shortcut-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }\n.il-shortcut-label { font-size: 12px; color: #3c4043; }\n\n/* ---------- 页面自检 ---------- */\n.il-audit { margin-top: 8px; }\n.il-audit-summary { font-size: 12px; font-weight: 600; color: #b06000; margin: 8px 0; }\n.il-ok { font-size: 12px; color: #137333; margin: 8px 0; }\n.il-audit-list { max-height: 240px; overflow-y: auto; border-top: 1px solid #eceff1; }\n.il-audit-item { padding: 8px 0; border-bottom: 1px solid #eceff1; }\n.il-audit-title { font-size: 12px; font-weight: 600; }\n.il-audit-sample { font-size: 11px; color: #5f6368; margin-top: 2px; word-break: break-all; }\n\n/* ---------- 大字幕（朗读跟随） ---------- */\n.il-bigtext {\n  position: fixed;\n  top: 14px;\n  left: 50%;\n  transform: translateX(-50%);\n  width: min(880px, 92vw);\n  max-height: 34vh;\n  overflow: hidden;\n  box-sizing: border-box;\n  padding: 12px 18px;\n  border-radius: 14px;\n  background: rgba(17, 17, 17, .92);\n  color: #fff;\n  font-weight: 700;\n  line-height: 1.4;\n  letter-spacing: .02em;\n  text-align: center;\n  text-wrap: balance;\n  pointer-events: none;\n  z-index: 2147483000;\n  box-shadow: 0 8px 28px rgba(0, 0, 0, .35);\n}\n.il-bigtext[hidden] { display: none; }\n\n/* ---------- 页面结构导航 ---------- */\n.il-structure-summary { font-size: 12px; color: #5f6368; margin: 6px 0; line-height: 1.6; }\n.il-quick-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }\n.il-quick-label { font-size: 12px; font-weight: 700; color: #b06000; }\n.il-quick {\n  min-height: 32px;\n  padding: 4px 9px;\n  border: 1px solid #b06000;\n  border-radius: 999px;\n  background: #fff7e0;\n  color: #7a4300;\n  font-size: 12px;\n  font-weight: 600;\n  cursor: pointer;\n  font-family: inherit;\n}\n.il-quick:hover { background: #ffe8ad; }\n.il-quick:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n.il-structure-actions { margin: 6px 0 8px; }\n.il-nav-list {\n  max-height: 230px;\n  overflow-y: auto;\n  border-top: 1px solid #eceff1;\n  border-bottom: 1px solid #eceff1;\n  margin: 6px 0;\n}\n.il-nav-item {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  min-height: 34px;\n  padding: 3px 0;\n  border: 0;\n  border-bottom: 1px solid #f1f3f4;\n  background: transparent;\n  color: #1b1b1b;\n  text-align: left;\n  cursor: pointer;\n  font-family: inherit;\n  font-size: 12px;\n}\n.il-nav-item:hover { background: #e8f0fe; }\n.il-nav-item:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n.il-nav-level {\n  flex: none;\n  min-width: 30px;\n  padding: 1px 5px;\n  border-radius: 4px;\n  background: #e8f0fe;\n  color: #0b57d0;\n  font-size: 10px;\n  font-weight: 700;\n  text-align: center;\n}\n.il-nav-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.il-nav-jump {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex: 1;\n  min-width: 0;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: #1b1b1b;\n  text-align: left;\n  cursor: pointer;\n  font-family: inherit;\n  font-size: 12px;\n}\n.il-nav-jump:hover { color: #0b57d0; }\n.il-nav-jump:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n.il-nav-play {\n  flex: none;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 1px solid #c9ced6;\n  border-radius: 6px;\n  background: #fff;\n  color: #0b57d0;\n  cursor: pointer;\n  font-size: 12px;\n  line-height: 1;\n}\n.il-nav-play:hover { background: #e8f0fe; }\n.il-nav-play:focus-visible { outline: 2px solid #ffbf00; outline-offset: 1px; }\n.il-landmarks { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }\n.il-landmark {\n  min-height: 30px;\n  padding: 4px 8px;\n  border: 1px solid #c9ced6;\n  border-radius: 999px;\n  background: #fff;\n  color: #1b1b1b;\n  font-size: 11px;\n  cursor: pointer;\n  font-family: inherit;\n}\n.il-landmark:hover { background: #e8f0fe; }\n.il-landmark:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n.il-nav-details { margin: 6px 0; }\n.il-nav-details summary { cursor: pointer; font-size: 12px; color: #0b57d0; min-height: 30px; line-height: 30px; }\n.il-link-list { max-height: 180px; overflow-y: auto; }\n.il-link-item { display: block; width: 100%; border: 0; background: transparent; text-align: left; font-size: 12px; padding: 4px 0; color: #1b1b1b; cursor: pointer; font-family: inherit; }\n.il-link-item:hover { background: #e8f0fe; }\n.il-link-item:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n\n/* ---------- 实时字幕浮层 ---------- */\n.il-cap {\n  position: fixed;\n  left: 50%;\n  transform: translateX(-50%);\n  width: min(760px, 94vw);\n  background: rgba(17, 17, 17, .92);\n  color: #fff;\n  border-radius: 14px;\n  padding: 8px 12px 10px;\n  box-sizing: border-box;\n  pointer-events: auto;\n  z-index: 2147483002;\n  font-family: system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n  text-align: left;\n  box-shadow: 0 8px 28px rgba(0, 0, 0, .35);\n}\n.il-cap[data-position=\"bottom\"] { bottom: 16px; }\n.il-cap[data-position=\"top\"] { top: 16px; }\n\n.il-cap-bar {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin-bottom: 6px;\n  min-height: 32px;\n}\n.il-cap-drag {\n  width: 32px;\n  height: 28px;\n  border: 1px solid rgba(255, 255, 255, .25);\n  background: rgba(255, 255, 255, .08);\n  color: #fff;\n  border-radius: 6px;\n  cursor: grab;\n  font-size: 14px;\n  line-height: 1;\n  padding: 0;\n}\n.il-cap-btn {\n  min-height: 28px;\n  padding: 4px 9px;\n  border: 1px solid rgba(255, 255, 255, .35);\n  background: transparent;\n  color: #fff;\n  border-radius: 6px;\n  font-size: 12px;\n  cursor: pointer;\n  font-family: inherit;\n}\n.il-cap-btn:hover { background: rgba(255, 255, 255, .16); }\n.il-cap-btn:focus-visible, .il-cap-drag:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }\n\n.il-cap-notice {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  color: #ffe08a;\n  background: rgba(255, 255, 255, .06);\n  border-radius: 6px;\n  padding: 6px 8px;\n  margin: 4px 0 6px;\n}\n.il-cap-notice[hidden] { display: none; }\n\n.il-cap-list {\n  max-height: 180px;\n  overflow-y: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  line-height: 1.6;\n  scrollbar-width: thin;\n}\n.il-cap[data-mode=\"latest\"] .il-cap-list { max-height: 120px; }\n\n.il-cap-final { font-weight: 600; }\n.il-cap-interim { color: rgba(255, 255, 255, .75); font-style: italic; }\n.il-cap-empty { font-size: 12px; color: rgba(255, 255, 255, .6); padding: 4px 0; }\n.il-cap-empty[hidden] { display: none; }\n\n.il-cap-speaker {\n  display: inline-block;\n  margin-right: 6px;\n  padding: 1px 7px;\n  border-radius: 999px;\n  border: 0;\n  font-size: .72em;\n  font-weight: 600;\n  color: #fff;\n  cursor: pointer;\n  vertical-align: baseline;\n  font-family: inherit;\n}\n.il-cap-speaker.is-repeat { opacity: .62; }\n.il-cap-speaker:focus-visible { outline: 2px solid #ffbf00; outline-offset: 1px; }\n.spk0 { background: #1a73e8; }\n.spk1 { background: #188038; }\n.spk2 { background: #b06000; }\n.spk3 { background: #8430ce; }\n.spk4 { background: #c5221f; }\n.spk5 { background: #007b83; }\n\n.il-cap-text ruby { ruby-position: over; }\n.il-cap-text rt { font-size: .52em; color: #ffe08a; font-weight: 400; }\n\n.il-cap[data-size=\"sm\"] .il-cap-list { font-size: 14px; }\n.il-cap[data-size=\"md\"] .il-cap-list { font-size: 16px; }\n.il-cap[data-size=\"lg\"] .il-cap-list { font-size: 19px; }\n.il-cap[data-size=\"xl\"] .il-cap-list { font-size: 23px; }\n\n.il-sr-only {\n  position: absolute !important;\n  width: 1px; height: 1px;\n  padding: 0; margin: -1px;\n  overflow: hidden;\n  clip: rect(0 0 0 0);\n  white-space: nowrap;\n  border: 0;\n}\n\n/* ---------- 追踪层（十字准线 / 大指针 / 阅读尺） ---------- */\n.il-tracker { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }\n.il-line-h { position: absolute; left: 0; right: 0; height: 2px; background: rgba(11, 87, 208, .45); }\n.il-line-v { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(11, 87, 208, .45); }\n.il-cursor-dot {\n  position: absolute;\n  width: 30px;\n  height: 30px;\n  border: 3px solid #0b57d0;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  box-shadow: 0 0 0 2px rgba(255, 255, 255, .8);\n  background: rgba(11, 87, 208, .12);\n}\n.il-ruler {\n  position: fixed;\n  left: 0;\n  right: 0;\n  background: rgba(255, 214, 0, .32);\n  border-top: 1px solid rgba(0, 0, 0, .18);\n  border-bottom: 1px solid rgba(0, 0, 0, .18);\n  pointer-events: none;\n}\n\n/* ---------- Toast ---------- */\n.il-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 92px;\n  transform: translateX(-50%) translateY(8px);\n  max-width: 80vw;\n  background: rgba(32, 33, 36, .95);\n  color: #fff;\n  font-size: 13px;\n  padding: 8px 14px;\n  border-radius: 10px;\n  opacity: 0;\n  transition: opacity .22s, transform .22s;\n  pointer-events: none;\n  z-index: 2147483003;\n}\n.il-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }\n\n/* ---------- 响应式与动效偏好 ---------- */\n@media (max-width: 480px) {\n  .il-panel { width: calc(100vw - 16px); right: 8px; top: 8px; max-height: calc(100vh - 16px); }\n  .il-cap { width: calc(100vw - 16px); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .il-switch-dot, .il-toast { transition: none; }\n}\n";
 })(window.InclusiveLayer = window.InclusiveLayer || {});
 
 /* ===== inclusive-layer.js ===== */
@@ -16,7 +16,7 @@
 (function (global, IL) {
   'use strict';
 
-  IL.version = '0.2.0';
+  IL.version = '0.3.0';
   IL._instance = null;
 
   // 记录脚本自身地址，供中文增强包按相对路径加载
@@ -74,6 +74,7 @@
     var controllers = {
       reader: new IL.modules.Reader(ctx),
       visual: new IL.modules.Visual(ctx),
+      structure: new IL.modules.Structure(ctx),
       captions: new IL.modules.Captions(ctx, registry)
     };
     ctx.registry = registry;
@@ -212,7 +213,12 @@
       chunk: true,
       maxChunk: 160,
       // 跳过不可见节点
-      skipHidden: true
+      skipHidden: true,
+      // 自动识别正文，连读时跳过导航/页头/页脚/侧栏；识别把握不足时自动回退整页
+      mainContentOnly: true,
+      // 低视力大字幕：朗读时在页面顶部显示当前句子
+      bigText: false,
+      bigTextSize: 32
     },
 
     visual: {
@@ -589,6 +595,7 @@
 
       'group.presets': '常用模式',
       'group.read': '朗读',
+      'group.structure': '页面导航',
       'group.visual': '视觉与阅读',
       'group.captions': '实时字幕',
       'group.audit': '页面自检',
@@ -600,6 +607,7 @@
       'preset.senior': '长者关怀',
       'preset.deaf': '听障字幕',
       'preset.photosensitive': '减少动效',
+      'preset.gov': '政务便民',
       'preset.hint': '一键套用一组设置，之后可继续微调',
       'preset.applied': '已套用：{name}',
 
@@ -619,6 +627,31 @@
       'reader.noVoice': '未检测到中文语音包，已使用系统默认语音',
       'reader.empty': '没有找到可朗读的正文',
       'reader.unsupported': '当前浏览器不支持语音朗读',
+      'reader.mainContent': '仅读正文（自动跳过导航与页脚）',
+      'reader.scopeMain': '朗读范围：正文，约 {n} 字',
+      'reader.scopePage': '朗读范围：整页（未识别到明确的正文区域）',
+      'reader.bigText': '大字幕（朗读跟随）',
+      'reader.bigTextSize': '大字幕字号',
+      'reader.jumpMain': '跳到正文',
+
+      'structure.summary': '{h} 个标题 · {l} 个地标 · {k} 个链接',
+      'structure.quick': '便民入口',
+      'structure.headings': '标题',
+      'structure.landmarks': '页面地标',
+      'structure.links': '页面链接（{n}）',
+      'structure.none': '当前页面没有可导航的结构',
+      'structure.playHeading': '朗读此标题',
+      'structure.jumpTo': '跳转到：{text}',
+      'structure.play': '朗读：{text}',
+      'structure.jumpMain': '跳到正文',
+      'structure.noMain': '未识别到独立正文，可整页朗读',
+      'structure.landmark.main': '主内容',
+      'structure.landmark.banner': '页头',
+      'structure.landmark.contentinfo': '页脚',
+      'structure.landmark.navigation': '导航',
+      'structure.landmark.complementary': '侧栏',
+      'structure.landmark.search': '搜索',
+      'structure.landmark.region': '区域',
 
       'visual.zoomMode': '缩放方式',
       'visual.zoomMode.page': '整页',
@@ -651,6 +684,7 @@
       'captions.start': '开启字幕',
       'captions.stop': '关闭字幕',
       'captions.provider': '识别引擎',
+      'captions.providerUnavailable': '（当前浏览器不可用）',
       'captions.provider.auto': '自动选择',
       'captions.provider.webSpeech': '浏览器内置',
       'captions.provider.sherpa': '本地 sherpa 服务',
@@ -744,6 +778,7 @@
 
       'group.presets': 'Presets',
       'group.read': 'Read aloud',
+      'group.structure': 'Page navigation',
       'group.visual': 'Visual & reading',
       'group.captions': 'Live captions',
       'group.audit': 'Page check',
@@ -755,6 +790,7 @@
       'preset.senior': 'Senior',
       'preset.deaf': 'Deaf / HoH',
       'preset.photosensitive': 'Reduce motion',
+      'preset.gov': 'Public service',
       'preset.hint': 'One tap applies a group of settings; fine-tune afterwards',
       'preset.applied': 'Applied: {name}',
 
@@ -774,6 +810,31 @@
       'reader.noVoice': 'No Chinese voice pack found; using the system default voice',
       'reader.empty': 'No readable content found',
       'reader.unsupported': 'Speech synthesis is not supported in this browser',
+      'reader.mainContent': 'Main content only (skip navigation and footer)',
+      'reader.scopeMain': 'Reading main content, about {n} characters',
+      'reader.scopePage': 'Reading the whole page (no clear main region detected)',
+      'reader.bigText': 'Large reading text',
+      'reader.bigTextSize': 'Large text size',
+      'reader.jumpMain': 'Jump to main content',
+
+      'structure.summary': '{h} headings · {l} landmarks · {k} links',
+      'structure.quick': 'Quick services',
+      'structure.headings': 'Headings',
+      'structure.landmarks': 'Landmarks',
+      'structure.links': 'Links ({n})',
+      'structure.none': 'No navigable structure found on this page',
+      'structure.playHeading': 'Read this heading',
+      'structure.jumpTo': 'Jump to: {text}',
+      'structure.play': 'Read: {text}',
+      'structure.jumpMain': 'Jump to main content',
+      'structure.noMain': 'No separate main region detected; the whole page will be read',
+      'structure.landmark.main': 'Main',
+      'structure.landmark.banner': 'Header',
+      'structure.landmark.contentinfo': 'Footer',
+      'structure.landmark.navigation': 'Navigation',
+      'structure.landmark.complementary': 'Aside',
+      'structure.landmark.search': 'Search',
+      'structure.landmark.region': 'Region',
 
       'visual.zoomMode': 'Zoom mode',
       'visual.zoomMode.page': 'Whole page',
@@ -806,6 +867,7 @@
       'captions.start': 'Start captions',
       'captions.stop': 'Stop captions',
       'captions.provider': 'Engine',
+      'captions.providerUnavailable': ' (unavailable in this browser)',
       'captions.provider.auto': 'Auto',
       'captions.provider.webSpeech': 'Browser built-in',
       'captions.provider.sherpa': 'Local sherpa service',
@@ -938,7 +1000,7 @@
   var POS = { bottom: 1, top: 1 };
   var TRANSFORMS = { none: 1, s2t: 1, t2s: 1, pinyin: 1 };
   var DISPLAY = { history: 1, latest: 1 };
-  var PRESETS = { none: 1, lowVision: 1, dyslexia: 1, senior: 1, deaf: 1, photosensitive: 1 };
+  var PRESETS = { none: 1, lowVision: 1, dyslexia: 1, senior: 1, deaf: 1, photosensitive: 1, gov: 1 };
 
   function parse(hash) {
     if (!hash) return null;
@@ -1084,6 +1146,113 @@
 })(window.InclusiveLayer = window.InclusiveLayer || {});
 
 
+/* ===== modules/content.js ===== */
+/*!
+ * inclusive-layer / modules/content
+ * 正文识别：为长文章、政务公开页挑出主内容，避免连读把导航、页脚、推荐位一起读完。
+ * 只做保守的启发式判断：没有足够把握时返回 body，不牺牲“整页可读”。
+ */
+(function (IL) {
+  'use strict';
+
+  var CANDIDATES = [
+    'main', '[role="main"]', 'article', '#content', '#main', '#article',
+    '.content', '.main-content', '.article', '.post', '.entry-content',
+    '.article-content', '.detail-content', '.news-content', '.text-content',
+    // 政务网站常见的正文容器（中国政府网、地方政务公开、TRS/UCAP 建站）
+    '#zoom', '.TRS_Editor', '#UCAP-CONTENT', '.pages_content',
+    '.article_content', '.news_content', '.detail_content', '.wzcon',
+    '.zwcontent', '.content_main'
+  ].join(',');
+
+  var CHROME = 'nav,header,footer,aside,[role="navigation"],[role="banner"],[role="contentinfo"],[role="complementary"]';
+
+  function textOf(el) {
+    if (!el) return '';
+    var raw = typeof el.innerText === 'string' ? el.innerText : (el.textContent || '');
+    return raw.replace(/\s+/g, ' ').trim();
+  }
+
+  function isChrome(el) {
+    return !!(el && el.closest && el.closest(CHROME));
+  }
+
+  function linkTextLength(el) {
+    var total = 0;
+    Array.prototype.forEach.call(el.querySelectorAll('a'), function (a) {
+      total += textOf(a).length;
+    });
+    return total;
+  }
+
+  function visible(el) {
+    if (!el || !IL.dom.isVisible(el)) return false;
+    if (isChrome(el)) return false;
+    return true;
+  }
+
+  function score(el) {
+    var text = textOf(el);
+    if (!text) return null;
+    var linkLen = linkTextLength(el);
+    var linkRatio = text.length ? linkLen / text.length : 1;
+    // 链接密度高的多半是导航/聚合页，不当作正文
+    if (linkRatio > 0.42) return null;
+    var paras = el.querySelectorAll('p,li,dd,blockquote').length;
+    var heads = el.querySelectorAll('h1,h2,h3,h4,h5,h6').length;
+    var base = text.length * (1 - linkRatio * 0.8) + paras * 70 + heads * 15;
+    if (el.tagName === 'MAIN' || el.getAttribute('role') === 'main') base += 900;
+    else if (el.tagName === 'ARTICLE') base += 700;
+    else if (/content|article|post|detail|news|zoom|gov|ucap|trs|pages|zw/i.test(el.id + ' ' + (el.className || ''))) base += 300;
+    return { el: el, text: text, score: base, linkRatio: linkRatio, paras: paras };
+  }
+
+  /**
+   * 返回 { el, detected, length, reason }。
+   * detected=false 时 el=document.body，调用方可继续整页朗读。
+   */
+  function findMain() {
+    var body = document.body;
+    var best = null;
+    var nodes = document.querySelectorAll(CANDIDATES);
+    Array.prototype.forEach.call(nodes, function (el) {
+      if (!el || !visible(el)) return;
+      var s = score(el);
+      if (!s) return;
+      if (s.text.length < 500) return;
+      if (!best || s.score > best.score) best = s;
+    });
+
+    if (!best || best.score < 1000) {
+      return { el: body, detected: false, length: textOf(body).length, reason: 'fallback' };
+    }
+    return {
+      el: best.el,
+      detected: true,
+      length: best.text.length,
+      reason: best.el.tagName.toLowerCase() + (best.el.id ? '#' + best.el.id : '')
+    };
+  }
+
+  function describe() {
+    var main = findMain();
+    return {
+      detected: main.detected,
+      length: main.length,
+      tag: main.el && main.el.tagName ? main.el.tagName.toLowerCase() : 'body',
+      reason: main.reason
+    };
+  }
+
+  /** 连读时是否应跳过站点框架（导航/页头/页脚/侧栏） */
+  function isSiteChrome(el) {
+    return isChrome(el);
+  }
+
+  IL.content = { findMain: findMain, describe: describe, isSiteChrome: isSiteChrome, CHROME: CHROME };
+})(window.InclusiveLayer = window.InclusiveLayer || {});
+
+
 /* ===== modules/reader.js ===== */
 /*!
  * inclusive-layer / modules/reader
@@ -1125,9 +1294,27 @@
     this._voices = [];
     this._onVoicesChanged = this._loadVoices.bind(this);
     this._warnedNoVoice = false;
+    this._bigEl = null;
+    this._currentText = '';
+    this._wordMap = null;
+    this._wordStyleCleanup = null;
+    this._currentItem = null;
+    this._chunkCursor = 0;
+    this._scopeInfo = null;
 
-    if (this.supported) this._bindVoices();
+    if (this.supported) {
+      this._bindVoices();
+      this._bindWordHighlightStyle();
+    }
   }
+
+  Reader.prototype._bindWordHighlightStyle = function () {
+    if (typeof CSS === 'undefined' || !CSS.highlights || typeof window.Highlight === 'undefined') return;
+    this._wordStyleCleanup = dom.injectHostStyle(
+      'il-reader-word',
+      '::highlight(il-word){background-color:#ffd54a;color:#111;}'
+    );
+  };
 
   /* ---------- 语音包 ---------- */
 
@@ -1174,9 +1361,14 @@
 
   /* ---------- 基础朗读 ---------- */
 
-  Reader.prototype._speakChunk = function (text, onend) {
+  Reader.prototype._speakChunk = function (text, onend, meta) {
     if (!this.supported || !text) { if (onend) onend(); return; }
     var self = this;
+    this._currentText = text;
+    if (this.cfg.bigText) this._showBigText(text);
+    this._clearWordHighlight();
+    this._wordMap = meta && meta.el ? this._prepareWordHighlight(meta.el, meta.source, meta.offset, text) : null;
+
     var utter = new window.SpeechSynthesisUtterance(text);
     utter.rate = clamp(this.cfg.rate, 0.5, 2);
     utter.volume = clamp(this.cfg.volume, 0, 1);
@@ -1184,11 +1376,17 @@
     var voice = this._resolveVoice();
     if (voice) utter.voice = voice;
 
-    utter.onend = function () { if (onend) onend(); };
+    utter.onboundary = function (e) {
+      if (self._wordMap && typeof e.charIndex === 'number') {
+        self._highlightWordAt(e.charIndex);
+      }
+    };
+    utter.onend = function () { self._clearWordHighlight(); if (onend) onend(); };
     utter.onerror = function (e) {
       var err = e && e.error;
       // interrupted / canceled 属于主动停止，不当作错误
       if (err && err !== 'interrupted' && err !== 'canceled') IL.logger.warn('speech error', err);
+      self._clearWordHighlight();
       if (onend) onend();
     };
 
@@ -1198,20 +1396,33 @@
     if (self.state === 'speaking') this._checkVoice();
   };
 
-  /** 单段文字按句切分，规避浏览器单条朗读长度限制 */
+  /** 单段文字按句切分，规避浏览器单条朗读长度限制；切出的 chunk 必须是原文的连续片段 */
   Reader.prototype._split = function (text) {
     if (!this.cfg.chunk) return [text];
     var max = Math.max(40, Number(this.cfg.maxChunk) || 160);
-    var sentences = text.match(SENTENCE_RE) || [text];
+    var re = new RegExp(SENTENCE_RE.source, 'g');
+    var parts = [];
+    var last = 0;
+    var m;
+    while ((m = re.exec(text)) !== null) {
+      if (!m[0].trim()) {
+        if (m.index === re.lastIndex) re.lastIndex += 1;
+        continue;
+      }
+      parts.push(text.slice(last, m.index + m[0].length));
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) parts.push(text.slice(last));
+    if (!parts.length) parts.push(text);
+
     var chunks = [];
     var buf = '';
-    sentences.forEach(function (s) {
-      s = s.trim();
-      if (!s) return;
-      if (buf && (buf.length + s.length) > max) { chunks.push(buf); buf = s; }
-      else buf += s;
+    parts.forEach(function (part) {
+      if (!part.trim()) return;
+      if (buf && (buf.length + part.length) > max) { chunks.push(buf); buf = part; }
+      else buf += part;
     });
-    if (buf) chunks.push(buf);
+    if (buf.trim()) chunks.push(buf);
     return chunks.length ? chunks : [text];
   };
 
@@ -1222,6 +1433,8 @@
     var chunks = this._split(text);
     var self = this;
     this.stopped = false;
+    this._currentItem = null;
+    this._chunkCursor = 0;
     this._setState('speaking');
     this._speakChunk(chunks[0], function next() {
       chunks.shift();
@@ -1247,12 +1460,23 @@
   /* ---------- 连读 ---------- */
 
   Reader.prototype._collect = function () {
-    var nodes = document.querySelectorAll(BLOCK_SELECTOR);
+    var rootEl = document.body;
+    if (this.cfg.mainContentOnly !== false && IL.content) {
+      var main = IL.content.findMain();
+      rootEl = main.el || rootEl;
+      this._scopeInfo = main;
+    } else {
+      this._scopeInfo = { el: rootEl, detected: false, length: 0, reason: 'page' };
+    }
+
+    var nodes = (rootEl || document).querySelectorAll(BLOCK_SELECTOR);
     var list = [];
     var seen = Object.create(null);
 
     Array.prototype.forEach.call(nodes, function (el) {
       if (dom.isIgnored(el)) return;
+      // 导航、页头、页脚、侧栏不进入连读队列，即使正文识别回退到整页
+      if (IL.content && IL.content.isSiteChrome(el)) return;
       if (this.cfg.skipHidden !== false && !dom.isVisible(el)) return;
 
       // 链接与按钮只读短文本，避免把整块导航读成一段
@@ -1282,6 +1506,12 @@
     this.index = 0;
     this.stopped = false;
     this._setState('speaking');
+    this.bus.emit('reader:scope', {
+      detected: !!(this._scopeInfo && this._scopeInfo.detected),
+      length: this._scopeInfo ? this._scopeInfo.length : 0,
+      reason: this._scopeInfo ? this._scopeInfo.reason : '',
+      count: list.length
+    });
     this._next();
   };
 
@@ -1301,6 +1531,8 @@
 
     this._chunks = this._split(item.text);
     this._chunkIndex = 0;
+    this._currentItem = item;
+    this._chunkCursor = 0;
     this._speakNextChunk();
   };
 
@@ -1310,9 +1542,17 @@
     if (this._chunkIndex >= this._chunks.length) { this._next(); return; }
     var chunk = this._chunks[this._chunkIndex];
     this._chunkIndex += 1;
+
+    var meta = null;
+    if (this._currentItem && this._currentItem.el) {
+      var at = this._currentItem.text.indexOf(chunk, this._chunkCursor);
+      if (at < 0) at = this._currentItem.text.indexOf(chunk);
+      if (at >= 0) this._chunkCursor = at + chunk.length;
+      meta = { el: this._currentItem.el, source: this._currentItem.text, offset: at };
+    }
     this._speakChunk(chunk, function () {
       if (!self.stopped) self._speakNextChunk();
-    });
+    }, meta);
   };
 
   Reader.prototype.prev = function () {
@@ -1347,9 +1587,133 @@
     this._chunks = [];
     this._chunkIndex = 0;
     this._utter = null;
+    this._currentItem = null;
+    this._chunkCursor = 0;
+    this._currentText = '';
+    this._clearWordHighlight();
+    this._hideBigText();
     if (this.supported) { try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
     this._clearHighlight();
     this._setState('idle');
+  };
+
+  /* ---------- 词级高亮（CSS Custom Highlight API） ---------- */
+
+  Reader.prototype._prepareWordHighlight = function (el, source, offset, chunk) {
+    if (!el || !source || !chunk) return null;
+    if (typeof CSS === 'undefined' || !CSS.highlights ||
+        typeof window.Highlight === 'undefined' || typeof window.Range === 'undefined') return null;
+    // readableText 会优先取 aria-label/title，此时无法可靠对应到文本节点
+    if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.getAttribute('title')) return null;
+
+    var map = buildTextMap(el);
+    if (!map) return null;
+    // 不要求 map.text 与 readableText 完全一致：innerText 与 textContent 在块级边界
+    // 可能相差空白。只要 chunk 能在标准化文本里找到，就按实际位置建 Range。
+    var start = typeof offset === 'number' && offset >= 0 ? offset : -1;
+    if (start < 0 || map.text.slice(start, start + chunk.length) !== chunk) {
+      start = map.text.indexOf(chunk);
+    }
+    if (start < 0) return null;
+
+    var words = segmentWords(chunk, this.ctx.config.lang);
+    var ranges = [];
+    var segments = [];
+    for (var i = 0; i < words.length; i++) {
+      var s = start + words[i].start;
+      var e = start + words[i].end;
+      if (e > map.normMap.length) continue;
+      var rawS = map.normMap[s];
+      var rawE = map.normMap[e - 1];
+      if (rawS == null || rawE == null) continue;
+      var a = map.rawMap[rawS];
+      var b = map.rawMap[rawE];
+      if (!a || !b) continue;
+      try {
+        var r = new window.Range();
+        r.setStart(a.node, a.offset);
+        r.setEnd(b.node, b.offset + 1);
+        ranges.push(r);
+        segments.push({ start: words[i].start, end: words[i].end });
+      } catch (err) { /* 单个词失败不影响整段 */ }
+    }
+    return ranges.length ? { ranges: ranges, segments: segments } : null;
+  };
+
+  Reader.prototype._highlightWordAt = function (charIndex) {
+    if (!this._wordMap || !this._wordMap.ranges.length) return;
+    var segments = this._wordMap.segments;
+    var pick = -1;
+    for (var i = 0; i < segments.length; i++) {
+      if (charIndex >= segments[i].start && charIndex < segments[i].end) { pick = i; break; }
+    }
+    if (pick < 0) {
+      for (var j = 0; j < segments.length; j++) {
+        if (segments[j].start >= charIndex) { pick = j; break; }
+      }
+    }
+    if (pick < 0 || !this._wordMap.ranges[pick]) return;
+    try {
+      CSS.highlights.set('il-word', new window.Highlight(this._wordMap.ranges[pick]));
+    } catch (e) { /* 浏览器实现差异，退回元素高亮 */ }
+  };
+
+  Reader.prototype._clearWordHighlight = function () {
+    this._wordMap = null;
+    try {
+      if (typeof CSS !== 'undefined' && CSS.highlights) CSS.highlights.delete('il-word');
+    } catch (e) { /* ignore */ }
+  };
+
+  /* ---------- 大字幕 ---------- */
+
+  Reader.prototype._ensureBigText = function () {
+    if (this._bigEl && this._bigEl.parentNode) return this._bigEl;
+    var el = document.createElement('div');
+    el.className = 'il-bigtext';
+    el.setAttribute('aria-hidden', 'true');
+    el.hidden = true;
+    el.style.fontSize = clamp(this.cfg.bigTextSize, 20, 56) + 'px';
+    this.ctx.shadowRoot.appendChild(el);
+    this._bigEl = el;
+    return el;
+  };
+
+  Reader.prototype._showBigText = function (text) {
+    if (!text) return;
+    var el = this._ensureBigText();
+    el.textContent = text;
+    el.style.fontSize = clamp(this.cfg.bigTextSize, 20, 56) + 'px';
+    el.hidden = false;
+  };
+
+  Reader.prototype._hideBigText = function () {
+    if (this._bigEl) {
+      this._bigEl.hidden = true;
+      this._bigEl.textContent = '';
+    }
+  };
+
+  Reader.prototype.setBigText = function (on) {
+    this.cfg.bigText = !!on;
+    if (!on) this._hideBigText();
+    else if (this._currentText && (this.state === 'speaking' || this.state === 'paused')) {
+      this._showBigText(this._currentText);
+    }
+  };
+
+  Reader.prototype.setBigTextSize = function (v) {
+    this.cfg.bigTextSize = clamp(Number(v), 20, 56);
+    if (this._bigEl) this._bigEl.style.fontSize = this.cfg.bigTextSize + 'px';
+  };
+
+  Reader.prototype.setMainContentOnly = function (on) {
+    this.cfg.mainContentOnly = !!on;
+  };
+
+  Reader.prototype.getScope = function () {
+    if (IL.content) return IL.content.describe();
+    return { detected: false, length: 0, tag: 'body', reason: 'page' };
   };
 
   /* ---------- 指读（悬停 / 聚焦） ---------- */
@@ -1452,8 +1816,67 @@
       document.removeEventListener('mouseover', this._onHover);
       document.removeEventListener('focusin', this._onFocus);
     }
+    this._clearWordHighlight();
+    this._hideBigText();
+    if (this._bigEl && this._bigEl.parentNode) this._bigEl.parentNode.removeChild(this._bigEl);
+    this._bigEl = null;
+    if (this._wordStyleCleanup) { this._wordStyleCleanup(); this._wordStyleCleanup = null; }
     this.queue = [];
   };
+
+  /* ---------- 文本节点映射 ---------- */
+
+  function buildTextMap(el) {
+    if (!el || !document.createTreeWalker || !window.NodeFilter) return null;
+    var walker = document.createTreeWalker(el, window.NodeFilter.SHOW_TEXT, null, false);
+    var raw = '';
+    var rawMap = [];
+    var node;
+    while ((node = walker.nextNode())) {
+      var value = node.nodeValue || '';
+      for (var i = 0; i < value.length; i++) rawMap.push({ node: node, offset: i });
+      raw += value;
+    }
+    if (!raw.length) return null;
+
+    var text = '';
+    var normMap = [];
+    var pendingSpace = false;
+    for (var j = 0; j < raw.length; j++) {
+      var ch = raw.charAt(j);
+      if (/\s/.test(ch)) {
+        if (text.length) pendingSpace = true;
+        continue;
+      }
+      if (pendingSpace) {
+        text += ' ';
+        normMap.push(j);
+        pendingSpace = false;
+      }
+      text += ch;
+      normMap.push(j);
+    }
+    return { text: text, normMap: normMap, rawMap: rawMap };
+  }
+
+  function segmentWords(text, lang) {
+    var out = [];
+    if (!text) return out;
+    try {
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        var seg = new Intl.Segmenter(lang || 'zh', { granularity: 'word' });
+        var arr = Array.from(seg.segment(text));
+        arr.forEach(function (s) {
+          if (s.segment && s.segment.trim()) out.push({ start: s.index, end: s.index + s.segment.length });
+        });
+        if (out.length) return out;
+      }
+    } catch (e) { out = []; }
+    var re = /[\u3400-\u9FFF\uF900-\uFAFF\u3040-\u30FF]|[A-Za-z0-9]+(?:['’\-][A-Za-z0-9]+)*/g;
+    var m;
+    while ((m = re.exec(text))) out.push({ start: m.index, end: m.index + m[0].length });
+    return out;
+  }
 
   function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
 
@@ -1892,6 +2315,14 @@
       reader: { rate: 0.85, volume: 1 },
       captions: { fontSize: 'xl' }
     },
+    gov: {
+      visual: {
+        theme: 'default', zoom: 1.15, zoomMode: 'text', textSpacing: true,
+        lineHeight: 1.7, linkHighlight: true, largeCursor: true
+      },
+      reader: { rate: 0.9, mainContentOnly: true, bigText: true, bigTextSize: 34 },
+      captions: { fontSize: 'xl' }
+    },
     deaf: {
       visual: {},
       reader: {},
@@ -1920,14 +2351,23 @@
     applyGroup(IL.config.DEFAULTS.visual, visual.cfg, preset.visual, function () {
       visual._restoreTextScale();
     });
+    // 预设里只打开 textSpacing 时，也要补到 WCAG 1.4.12 的建议下限
+    if (visual.cfg.textSpacing) {
+      if (visual.cfg.lineHeight < 1.5) visual.cfg.lineHeight = 1.6;
+      if (visual.cfg.letterSpacing < 0.12) visual.cfg.letterSpacing = 0.12;
+      if (visual.cfg.wordSpacing < 0.16) visual.cfg.wordSpacing = 0.16;
+      if (visual.cfg.paragraphSpacing < 2) visual.cfg.paragraphSpacing = 2;
+    }
     visual.applyAll();
 
     var reader = controllers.reader;
+    Object.keys(IL.config.DEFAULTS.reader).forEach(function (k) { reader.cfg[k] = IL.config.DEFAULTS.reader[k]; });
     Object.keys(preset.reader || {}).forEach(function (k) {
       if (k in IL.config.DEFAULTS.reader) reader.cfg[k] = preset.reader[k];
     });
 
     var captions = controllers.captions;
+    Object.keys(IL.config.DEFAULTS.captions).forEach(function (k) { captions.cfg[k] = IL.config.DEFAULTS.captions[k]; });
     Object.keys(preset.captions || {}).forEach(function (k) {
       if (k in IL.config.DEFAULTS.captions) captions.cfg[k] = preset.captions[k];
     });
@@ -2156,6 +2596,135 @@
 
   IL.modules = IL.modules || {};
   IL.modules.audit = { run: run, toMarkdown: toMarkdown, RULES: RULES };
+})(window.InclusiveLayer = window.InclusiveLayer || {});
+
+
+/* ===== modules/structure.js ===== */
+/*!
+ * inclusive-layer / modules/structure
+ * 页面结构导航：标题、地标、链接。面向读屏用户与键盘用户，帮助快速跳到政务页面的
+ * “办事指南 / 通知公告 / 正文 / 页脚联系方式”，而不是从头 Tab 到尾。
+ */
+(function (IL) {
+  'use strict';
+
+  var LANDMARK_SELECTOR = 'main,header,footer,nav,aside,[role="main"],[role="banner"],[role="contentinfo"],[role="navigation"],[role="complementary"],[role="search"]';
+  // 政务页面最常见的“马上要办的事”，优先浮到导航区顶部
+  var QUICK_RE = /(办事指南|办事流程|办理指南|申请材料|办理材料|受理条件|办理条件|在线办理|网上办理|咨询电话|联系电话|联系方式|联系我们|服务热线|表格下载|常见问题|政策解读|通知公告|预约|申报|缴费|查询|guide|apply|contact|download|notice|policy)/i;
+  function textOf(el, max) {
+    var t = (el && (el.innerText || el.textContent) || '').replace(/\s+/g, ' ').trim();
+    return max && t.length > max ? t.slice(0, max) + '…' : t;
+  }
+
+  function labelOf(el) {
+    var label = el.getAttribute('aria-label') || el.getAttribute('title') || '';
+    if (!label) {
+      var by = el.getAttribute('aria-labelledby');
+      if (by) {
+        var ref = document.getElementById(by.split(/\s+/)[0]);
+        if (ref) label = textOf(ref, 40);
+      }
+    }
+    if (!label) {
+      var h = el.querySelector('h1,h2,h3,h4,h5,h6');
+      if (h) label = textOf(h, 40);
+    }
+    return label;
+  }
+
+  function kindOf(el) {
+    var role = el.getAttribute('role');
+    if (role && /main|banner|contentinfo|navigation|complementary|search/.test(role)) return role;
+    var tag = el.tagName.toLowerCase();
+    if (tag === 'main') return 'main';
+    if (tag === 'header') return 'banner';
+    if (tag === 'footer') return 'contentinfo';
+    if (tag === 'nav') return 'navigation';
+    if (tag === 'aside') return 'complementary';
+    return 'region';
+  }
+
+  function usable(el) {
+    if (!el || !IL.dom.isVisible(el)) return false;
+    if (el.closest && el.closest('#' + IL.dom.HOST_ID)) return false;
+    // 页面导航需要包含 header/nav/footer 这些“站点框架”，
+    // 因此不能直接复用朗读用的 isIgnored（它会把 NAV/HEADER/FOOTER 跳过）。
+    if (el.closest && el.closest('[data-a11y-ignore], .a11y-hide, .a11y-decor, [aria-hidden="true"]')) return false;
+    return true;
+  }
+
+  function scan() {
+    var headings = [];
+    Array.prototype.forEach.call(document.querySelectorAll('h1,h2,h3,h4,h5,h6'), function (el) {
+      if (!usable(el)) return;
+      var text = textOf(el, 80);
+      if (!text) return;
+      headings.push({ el: el, level: Number(el.tagName.slice(1)), text: text });
+    });
+
+    var landmarks = [];
+    Array.prototype.forEach.call(document.querySelectorAll(LANDMARK_SELECTOR), function (el) {
+      if (!usable(el)) return;
+      landmarks.push({ el: el, kind: kindOf(el), label: labelOf(el) });
+    });
+
+    var links = [];
+    var quick = [];
+    var quickSeen = Object.create(null);
+    Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (el) {
+      if (!usable(el)) return;
+      var href = el.getAttribute('href') || '';
+      if (/^(javascript:|#$)/i.test(href)) return;
+      var text = textOf(el, 60);
+      if (!text) return;
+      links.push({ el: el, text: text, href: href });
+      if (quick.length < 8 && QUICK_RE.test(text) && !quickSeen[text]) {
+        quickSeen[text] = true;
+        quick.push({ el: el, text: text, href: href });
+      }
+    });
+
+    return {
+      headings: headings,
+      landmarks: landmarks,
+      links: links.slice(0, 120),
+      quick: quick,
+      counts: { headings: headings.length, landmarks: landmarks.length, links: links.length, quick: quick.length }
+    };
+  }
+
+  function jump(el) {
+    if (!el || !el.scrollIntoView) return false;
+    var hadTabindex = el.hasAttribute('tabindex');
+    var oldTabindex = el.getAttribute('tabindex');
+    var oldOutline = el.style.outline;
+    var oldOffset = el.style.outlineOffset;
+
+    try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* 旧浏览器 */ }
+    if (!hadTabindex) el.setAttribute('tabindex', '-1');
+    try { el.focus({ preventScroll: true }); } catch (e2) { try { el.focus(); } catch (e3) { /* ignore */ } }
+    el.style.outline = '3px solid #ffbf00';
+    el.style.outlineOffset = '3px';
+
+    setTimeout(function () {
+      el.style.outline = oldOutline;
+      el.style.outlineOffset = oldOffset;
+      if (!hadTabindex) el.removeAttribute('tabindex');
+      else if (oldTabindex !== null) el.setAttribute('tabindex', oldTabindex);
+    }, 2600);
+    return true;
+  }
+
+  IL.structure = { scan: scan, jump: jump };
+
+  function Structure(ctx) {
+    this.ctx = ctx;
+  }
+  Structure.prototype.scan = function () { return scan(); };
+  Structure.prototype.jump = function (el) { return jump(el); };
+
+  IL.modules = IL.modules || {};
+  IL.modules.Structure = Structure;
 })(window.InclusiveLayer = window.InclusiveLayer || {});
 
 
@@ -3551,7 +4120,8 @@
     return text + (opts && opts.unit ? opts.unit : '');
   }
 
-  function select(label, options, value, onChange) {
+  function select(label, options, value, onChange, opts) {
+    opts = opts || {};
     var wrap = h('label', 'il-select');
     if (label) wrap.appendChild(h('span', 'il-select-label', label));
     var sel = document.createElement('select');
@@ -3560,7 +4130,7 @@
       var o = document.createElement('option');
       o.value = opt.value;
       o.textContent = opt.label;
-      if (opt.disabled) { o.disabled = true; o.textContent = opt.label + '（当前浏览器不可用）'; }
+      if (opt.disabled) { o.disabled = true; o.textContent = opt.label + (opts.unavailable || ''); }
       if (String(opt.value) === String(value)) o.selected = true;
       sel.appendChild(o);
     });
@@ -3724,6 +4294,7 @@
     this.panel.appendChild(this._buildHeader());
     this.panel.appendChild(this._buildPresets());
     this.panel.appendChild(this._buildReaderSection());
+    this.panel.appendChild(this._buildStructureSection());
     this.panel.appendChild(this._buildVisualSection());
     this.panel.appendChild(this._buildCaptionsSection());
     this.panel.appendChild(this._buildAuditSection());
@@ -3792,6 +4363,26 @@
     this._progress = w.h('p', 'il-progress', '');
     sec.body.appendChild(this._progress);
 
+    this._scopeHint = w.h('p', 'il-hint', '');
+    this._updateScopeHint();
+    sec.body.appendChild(this._scopeHint);
+
+    sec.body.appendChild(w.toggle(this.i18n.t('reader.mainContent'), reader.cfg.mainContentOnly !== false, function (on) {
+      reader.setMainContentOnly(on);
+      self._updateScopeHint();
+      self.ctx.saveConfig();
+    }));
+
+    sec.body.appendChild(w.toggle(this.i18n.t('reader.bigText'), reader.cfg.bigText, function (on) {
+      reader.setBigText(on);
+      self.ctx.saveConfig();
+    }));
+
+    sec.body.appendChild(w.range(this.i18n.t('reader.bigTextSize'), 20, 56, 2, reader.cfg.bigTextSize, function (v) {
+      reader.setBigTextSize(v);
+      self.ctx.saveConfig();
+    }, { integer: true, unit: 'px' }));
+
     sec.body.appendChild(w.toggle(this.i18n.t('reader.hover'), reader.cfg.hoverRead, function (v) {
       reader.setHoverRead(v);
       self.ctx.saveConfig();
@@ -3825,6 +4416,103 @@
       opts.push({ value: v.uri, label: v.name + '（' + v.lang + '）' });
     });
     return opts;
+  };
+
+  Toolbar.prototype._updateScopeHint = function () {
+    if (!this._scopeHint) return;
+    var scope = this.c.reader.getScope();
+    this._scopeHint.textContent = scope.detected
+      ? this.i18n.t('reader.scopeMain', { n: scope.length })
+      : this.i18n.t('reader.scopePage');
+  };
+
+  /* ---------- 页面导航 ---------- */
+
+  Toolbar.prototype._buildStructureSection = function () {
+    var self = this;
+    var sec = w.section(this.i18n.t('group.structure'), false);
+    if (!IL.structure) return sec.el;
+    var data = IL.structure.scan();
+
+    if (!data.headings.length && !data.landmarks.length && !data.links.length) {
+      sec.body.appendChild(w.h('p', 'il-notice', this.i18n.t('structure.none')));
+      return sec.el;
+    }
+
+    sec.body.appendChild(w.h('p', 'il-structure-summary',
+      this.i18n.t('structure.summary', { h: data.counts.headings, l: data.counts.landmarks, k: data.counts.links })));
+
+    var main = IL.content ? IL.content.findMain() : null;
+    if (data.quick && data.quick.length) {
+      var quickWrap = w.h('div', 'il-quick-links');
+      quickWrap.appendChild(w.h('span', 'il-quick-label', this.i18n.t('structure.quick')));
+      data.quick.forEach(function (item) {
+        var q = w.h('button', 'il-quick', item.text);
+        q.type = 'button';
+        q.addEventListener('click', function () { IL.structure.jump(item.el); });
+        quickWrap.appendChild(q);
+      });
+      sec.body.appendChild(quickWrap);
+    }
+    if (main && main.detected) {
+      sec.body.appendChild(w.row([
+        w.button(this.i18n.t('structure.jumpMain'), function () { IL.structure.jump(main.el); })
+      ]));
+    } else {
+      sec.body.appendChild(w.h('p', 'il-hint', this.i18n.t('structure.noMain')));
+    }
+
+    if (data.headings.length) {
+      var hWrap = w.h('div', 'il-nav-list');
+      data.headings.forEach(function (h) {
+        var row = w.h('div', 'il-nav-item');
+        var jump = w.h('button', 'il-nav-jump');
+        jump.type = 'button';
+        jump.setAttribute('aria-label', self.i18n.t('structure.jumpTo', { text: h.text }));
+        jump.appendChild(w.h('span', 'il-nav-level', 'H' + h.level));
+        jump.appendChild(w.h('span', 'il-nav-text', h.text));
+        jump.addEventListener('click', function () { IL.structure.jump(h.el); });
+        row.appendChild(jump);
+        var play = w.button('▶', function () { self.c.reader.readElement(h.el); }, {
+          ariaLabel: self.i18n.t('structure.play', { text: h.text })
+        });
+        play.className = 'il-nav-play';
+        row.appendChild(play);
+        hWrap.appendChild(row);
+      });
+      sec.body.appendChild(hWrap);
+    }
+
+    if (data.landmarks.length) {
+      var lm = w.h('div', 'il-landmarks');
+      data.landmarks.forEach(function (item) {
+        var label = self.i18n.t('structure.landmark.' + item.kind);
+        if (item.label && item.label !== label) label += ' · ' + item.label.slice(0, 18);
+        var b = w.h('button', 'il-landmark', label);
+        b.type = 'button';
+        b.addEventListener('click', function () { IL.structure.jump(item.el); });
+        lm.appendChild(b);
+      });
+      sec.body.appendChild(lm);
+    }
+
+    if (data.links.length) {
+      var det = document.createElement('details');
+      det.className = 'il-nav-details';
+      var sum = w.h('summary', '', this.i18n.t('structure.links', { n: data.links.length }));
+      det.appendChild(sum);
+      var list = w.h('div', 'il-link-list');
+      data.links.slice(0, 40).forEach(function (item) {
+        var b = w.h('button', 'il-link-item', item.text);
+        b.type = 'button';
+        b.addEventListener('click', function () { IL.structure.jump(item.el); });
+        list.appendChild(b);
+      });
+      det.appendChild(list);
+      sec.body.appendChild(det);
+    }
+
+    return sec.el;
   };
 
   /* ---------- 视觉 ---------- */
@@ -3925,7 +4613,7 @@
     sec.body.appendChild(w.select(this.i18n.t('captions.provider'), providerOptions, this.ctx.config.captions.provider, function (v) {
       self.ctx.config.captions.provider = v;
       self.ctx.saveConfig();
-    }));
+    }, { unavailable: this.i18n.t('captions.providerUnavailable') }));
 
     sec.body.appendChild(w.select(this.i18n.t('captions.source'), [
       { value: 'mic', label: this.i18n.t('captions.source.mic') },
@@ -4344,6 +5032,9 @@
       zoom: c.visual.cfg.zoom,
       zoomMode: c.visual.cfg.zoomMode,
       preset: inst.ctx.currentPreset,
+      content: IL.describeContent(),
+      scope: c.reader.getScope ? c.reader.getScope() : null,
+      bigText: !!(c.reader.cfg && c.reader.cfg.bigText),
       zhPack: !!(IL.zh && IL.zh.ready)
     };
   };
@@ -4351,6 +5042,21 @@
   /** 朗读一段外部文本（不依赖页面 DOM） */
   IL.speak = function (text) { ensure().controllers.reader.readText(text); return IL; };
   IL.stopSpeaking = function () { if (IL._instance) IL._instance.controllers.reader.stop(); return IL; };
+
+  /** 正文识别：返回 { detected, length, tag, reason }，供接入方做埋点/提示 */
+  IL.describeContent = function () { return IL.content ? IL.content.describe() : { detected: false, length: 0, tag: 'body', reason: 'no-content-module' }; };
+  IL.findMain = function () { return IL.content ? IL.content.findMain() : { el: document.body, detected: false, length: 0, reason: 'no-content-module' }; };
+  IL.readMain = function () {
+    var main = IL.findMain();
+    if (main && main.el) ensure().controllers.reader.readElement(main.el);
+    return IL;
+  };
+  IL.setMainContentOnly = function (on) { ensure().controllers.reader.setMainContentOnly(on); return IL; };
+  IL.setBigText = function (on) { ensure().controllers.reader.setBigText(on); return IL; };
+
+  /** 页面结构导航：标题 / 地标 / 链接，返回纯数据列表（元素引用供 jump 使用） */
+  IL.scanStructure = function () { return IL.structure ? IL.structure.scan() : { headings: [], landmarks: [], links: [], quick: [], counts: { headings: 0, landmarks: 0, links: 0, quick: 0 } }; };
+  IL.jumpTo = function (el) { return IL.structure ? IL.structure.jump(el) : false; };
 
   /** 字幕：启动 / 停止（供扩展注入、页面自定义按钮调用） */
   IL.startCaptions = function () { ensure().controllers.captions.start(); return IL; };
@@ -4422,6 +5128,9 @@
       setTheme: IL.setTheme, setPreset: IL.setPreset,
       reset: IL.reset, destroy: IL.destroy, state: IL.state,
       speak: IL.speak, stopSpeaking: IL.stopSpeaking,
+      describeContent: IL.describeContent, findMain: IL.findMain, readMain: IL.readMain,
+      setMainContentOnly: IL.setMainContentOnly, setBigText: IL.setBigText,
+      scanStructure: IL.scanStructure, jumpTo: IL.jumpTo,
       startCaptions: IL.startCaptions, stopCaptions: IL.stopCaptions,
       getTranscript: IL.getTranscript, audit: IL.audit,
       loadZhPack: IL.loadZhPack,

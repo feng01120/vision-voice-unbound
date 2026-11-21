@@ -14,7 +14,7 @@
   var POS = { bottom: 1, top: 1 };
   var TRANSFORMS = { none: 1, s2t: 1, t2s: 1, pinyin: 1 };
   var DISPLAY = { history: 1, latest: 1 };
-  var PRESETS = { none: 1, lowVision: 1, dyslexia: 1, senior: 1, deaf: 1, photosensitive: 1 };
+  var PRESETS = { none: 1, lowVision: 1, dyslexia: 1, senior: 1, deaf: 1, photosensitive: 1, gov: 1 };
 
   function parse(hash) {
     if (!hash) return null;

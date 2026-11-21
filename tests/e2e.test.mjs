@@ -115,6 +115,26 @@ try {
   const theme = await page.evaluate(() => document.documentElement.getAttribute('data-il-theme'));
   assert.strictEqual(theme, 'contrast');
 
+  // 政务模式与页面结构导航
+  await page.evaluate(() => document.querySelector('[data-preset="gov"]').click());
+  const gov = await page.evaluate(() => {
+    const inst = window.InclusiveLayer._instance;
+    const data = window.InclusiveLayer.scanStructure();
+    const root = document.getElementById('inclusive-layer-host').shadowRoot;
+    return {
+      preset: window.InclusiveLayer.state().preset,
+      bigText: inst.controllers.reader.cfg.bigText,
+      mainContentOnly: inst.controllers.reader.cfg.mainContentOnly,
+      headings: data.counts.headings,
+      navItems: root.querySelectorAll('.il-nav-item').length
+    };
+  });
+  assert.strictEqual(gov.preset, 'gov');
+  assert.strictEqual(gov.bigText, true, '政务模式应打开大字幕');
+  assert.strictEqual(gov.mainContentOnly, true, '政务模式应只读正文');
+  assert.ok(gov.headings >= 5, '应扫描到演示页标题');
+  assert.ok(gov.navItems >= 5, '面板应渲染标题导航项');
+
   // 自检
   await page.click('#run-audit');
   await page.waitForFunction(() => document.querySelectorAll('#audit-list li').length > 0, { timeout: 2000 });

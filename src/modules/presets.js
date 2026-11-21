@@ -34,6 +34,14 @@
       reader: { rate: 0.85, volume: 1 },
       captions: { fontSize: 'xl' }
     },
+    gov: {
+      visual: {
+        theme: 'default', zoom: 1.15, zoomMode: 'text', textSpacing: true,
+        lineHeight: 1.7, linkHighlight: true, largeCursor: true
+      },
+      reader: { rate: 0.9, mainContentOnly: true, bigText: true, bigTextSize: 34 },
+      captions: { fontSize: 'xl' }
+    },
     deaf: {
       visual: {},
       reader: {},
@@ -62,14 +70,23 @@
     applyGroup(IL.config.DEFAULTS.visual, visual.cfg, preset.visual, function () {
       visual._restoreTextScale();
     });
+    // 预设里只打开 textSpacing 时，也要补到 WCAG 1.4.12 的建议下限
+    if (visual.cfg.textSpacing) {
+      if (visual.cfg.lineHeight < 1.5) visual.cfg.lineHeight = 1.6;
+      if (visual.cfg.letterSpacing < 0.12) visual.cfg.letterSpacing = 0.12;
+      if (visual.cfg.wordSpacing < 0.16) visual.cfg.wordSpacing = 0.16;
+      if (visual.cfg.paragraphSpacing < 2) visual.cfg.paragraphSpacing = 2;
+    }
     visual.applyAll();
 
     var reader = controllers.reader;
+    Object.keys(IL.config.DEFAULTS.reader).forEach(function (k) { reader.cfg[k] = IL.config.DEFAULTS.reader[k]; });
     Object.keys(preset.reader || {}).forEach(function (k) {
       if (k in IL.config.DEFAULTS.reader) reader.cfg[k] = preset.reader[k];
     });
 
     var captions = controllers.captions;
+    Object.keys(IL.config.DEFAULTS.captions).forEach(function (k) { captions.cfg[k] = IL.config.DEFAULTS.captions[k]; });
     Object.keys(preset.captions || {}).forEach(function (k) {
       if (k in IL.config.DEFAULTS.captions) captions.cfg[k] = preset.captions[k];
     });
