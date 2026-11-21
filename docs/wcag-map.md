@@ -1,6 +1,6 @@
 # WCAG 2.1 AA 对照说明
 
-本表说明 inclusive-layer 对 [WCAG 2.1](https://www.w3.org/Translations/WCAG21-zh/) 成功标准的支撑边界。
+本表说明 **启明通听（Vision & Voice Unbound）** 对 [WCAG 2.1](https://www.w3.org/Translations/WCAG21-zh/) 成功标准的支撑边界。
 工具条是**增强层**：它能补足一部分体验，但站点本身的语义、内容标注与结构问题仍需内容方修复。
 “支撑”只描述工具条/字幕/自检实际能做的事，不承诺“接入即合规”。
 

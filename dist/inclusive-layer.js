@@ -1,4 +1,4 @@
-/*! inclusive-layer v0.3.2 | MIT | 可嵌入网页的无障碍增强层：朗读、视觉辅助、页面自检，以及可插拔的本地实时字幕（浏览器识别 / sherpa-onnx / 标签页音频扩展）。零运行时依赖。 */
+/*! inclusive-layer v0.3.2 | MIT | 启明通听（Vision & Voice Unbound）：可嵌入网页的无障碍增强层，提供朗读、视觉辅助、页面自检，以及可插拔的本地实时字幕（浏览器识别 / sherpa-onnx / 标签页音频扩展）。零运行时依赖。 */
 
 /* ===== inline css ===== */
 (function (IL) {
@@ -7,8 +7,11 @@
 
 /* ===== inclusive-layer.js ===== */
 /*!
- * inclusive-layer
+ * 启明通听 · Vision & Voice Unbound
  * 面向视障、听障、读写障碍、肢体障碍及老年人群的可嵌入网页无障碍增强工具条。
+ *
+ * 产品显示名：启明通听 / Vision & Voice Unbound。
+ * 内部命名空间、文件名与全局 API 仍沿用 inclusive-layer，以保持已有接入兼容。
  *
  * 源码按依赖顺序拆分在 src/ 下；scripts/build.js 按 manifest 合并为单文件
  * dist/inclusive-layer.js（IIFE），并把 Shadow UI 样式内联为 IL.css（一条脚本即可接入）。
@@ -17,6 +20,8 @@
   'use strict';
 
   IL.version = '0.3.2';
+  IL.productName = '启明通听';
+  IL.productNameEn = 'Vision & Voice Unbound';
   IL._instance = null;
 
   // 记录脚本自身地址，供中文增强包按相对路径加载
@@ -187,6 +192,7 @@
     entrySelector: '#a11yToggle, .a11y-entry, [data-a11y-entry]',
     // 是否把设置持久化到 localStorage
     persist: true,
+    // 产品显示名为「启明通听 / Vision & Voice Unbound」；存储键保持旧名以兼容已有设置
     storageKey: 'inclusive-layer:settings',
     // 调试日志
     debug: false,
@@ -593,9 +599,9 @@
 
   var dict = {
     'zh-CN': {
-      'app.title': '无障碍增强',
-      'app.subtitle': '不改动原网站，叠加朗读、视觉辅助与实时字幕',
-      'entry.label': '无障碍',
+      'app.title': '启明通听',
+      'app.subtitle': 'Vision & Voice Unbound · 不改动原网站，叠加朗读、视觉辅助与实时字幕',
+      'entry.label': '启明通听',
       'entry.open': '打开无障碍面板',
 
       'group.presets': '常用模式',
@@ -761,7 +767,7 @@
       'help.share': '复制分享链接',
       'help.shareHint': '打开链接的人会自动套用当前配色、缩放与字幕设置',
       'help.reset': '恢复默认',
-      'help.version': '版本 {v}',
+      'help.version': '版本 {v} · @烬羽鱼',
 
       'common.close': '关闭',
       'common.copy': '复制',
@@ -779,9 +785,9 @@
       'toast.capsManual': '分享设置已应用。麦克风尚未授权，请点「开始字幕」后再允许录音。'
     },
     en: {
-      'app.title': 'Accessibility Layer',
-      'app.subtitle': 'Read aloud, visual aids and live captions on top of any site',
-      'entry.label': 'A11Y',
+      'app.title': 'Vision & Voice Unbound',
+      'app.subtitle': '启明通听 · Read aloud, visual aids and live captions on top of any site',
+      'entry.label': 'Unbound',
       'entry.open': 'Open accessibility panel',
 
       'group.presets': 'Presets',
@@ -947,7 +953,7 @@
       'help.share': 'Copy share link',
       'help.shareHint': 'Opening the link applies the same theme, zoom and caption settings',
       'help.reset': 'Reset',
-      'help.version': 'Version {v}',
+      'help.version': 'Version {v} · @烬羽鱼',
 
       'common.close': 'Close',
       'common.copy': 'Copy',

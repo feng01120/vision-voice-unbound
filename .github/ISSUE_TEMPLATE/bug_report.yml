@@ -1,0 +1,54 @@
+name: Bug report
+description: 报告可复现的缺陷
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请先搜索已有 Issue，并尽量提供最小复现页面。
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: inclusive-layer 版本，例如 0.3.2
+      placeholder: 0.3.2
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 环境
+      description: 浏览器、操作系统、是否使用扩展/本地 ASR
+      placeholder: Edge 140 / Windows 11 / 本地 sherpa
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从打开页面到出现问题的完整步骤
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 可附截图、控制台错误或最小 HTML
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认
+      options:
+        - label: 我已搜索过已有 Issue
+          required: true
+        - label: 这不是宿主网站自身的语义问题
+          required: false

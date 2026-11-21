@@ -4,18 +4,24 @@
 
 ## [0.3.2] - 2026-11-21
 
-修复页面自检的一处漏报：控件的可读名称不能把 `aria-hidden` 的装饰文本算进去。主包 214.5 KiB（gzip 56.9 KiB），中文包保持 172.2 KiB / 104.4 KiB gzip。
+**启明通听 · Vision & Voice Unbound** 首次公开发布。修复页面自检的一处漏报：控件的可读名称不能把 `aria-hidden` 的装饰文本算进去。主包 215.0 KiB（gzip 57.1 KiB），中文包保持 172.2 KiB / 104.4 KiB gzip。
 
 ### 修复
 
 - 自检 `accessibleName()` 原先把整个 `textContent` 当可读名称；演示页里 `<button><span aria-hidden="true">🔍</span></button>` 因此被当成“有名称”，第 4 个无障碍反例漏报。
 - 改为遍历文本节点，跳过 `aria-hidden="true"`、`data-a11y-ignore`、`.a11y-hide`、`.a11y-decor` 子树；`aria-label` / `aria-labelledby` / `title` 仍优先，`img[alt]` 与 `svg title` 也排除隐藏子树。报告里的示例文本同步不再显示纯装饰字符。
 
+### 其他
+
+- 项目定名：中文 **启明通听**，英文 **Vision & Voice Unbound**；README、扩展清单、演示页、设置页与工具条标题同步更新。内部文件名、存储键与 `window.InclusiveLayer` API 保持不变，避免破坏已有接入。
+- README 首屏、`LICENSE`、`package.json` 与工具条“帮助与设置”页脚加入 **@烬羽鱼** 署名。
+- 新增 `CONTRIBUTING.md`、`SECURITY.md`、GitHub Actions CI 与 Issue 模板，准备公开仓库发布。
+
 ### 测试
 
 - jsdom 38 项：新增“aria-hidden 的图标文字不算控件名称”；E2E 自检断言增加无名称控件。
 - 政务真实页 3 项、服务端 6 项、mock WS 与 Edge E2E 保持通过。
-- 主包 214.5 KiB / gzip 56.9 KiB；中文包 172.2 KiB / 104.4 KiB gzip。
+- 主包 215.0 KiB / gzip 57.1 KiB；中文包 172.2 KiB / 104.4 KiB gzip。
 
 ## [0.3.1] - 2026-11-21
 

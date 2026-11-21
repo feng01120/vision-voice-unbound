@@ -1,7 +1,16 @@
 {
-  "name": "inclusive-layer",
+  "name": "vision-voice-unbound",
   "version": "0.3.2",
-  "description": "可嵌入网页的无障碍增强层：朗读、视觉辅助、页面自检，以及可插拔的本地实时字幕（浏览器识别 / sherpa-onnx / 标签页音频扩展）。零运行时依赖。",
+  "description": "启明通听（Vision & Voice Unbound）：可嵌入网页的无障碍增强层，提供朗读、视觉辅助、页面自检，以及可插拔的本地实时字幕（浏览器识别 / sherpa-onnx / 标签页音频扩展）。零运行时依赖。",
+  "author": "@烬羽鱼",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/feng01120/vision-voice-unbound.git"
+  },
+  "homepage": "https://github.com/feng01120/vision-voice-unbound#readme",
+  "bugs": {
+    "url": "https://github.com/feng01120/vision-voice-unbound/issues"
+  },
   "main": "dist/inclusive-layer.js",
   "private": true,
   "scripts": {

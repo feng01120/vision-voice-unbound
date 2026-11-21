@@ -1,6 +1,8 @@
-# 开发说明
+# 启明通听开发说明
 
 面向要读源码、改行为或提 PR 的开发者。用户向文档见 [README](README.md) 与 [docs/](docs/)。
+
+产品显示名为 **启明通听（Vision & Voice Unbound）**；源码目录、文件名与全局 API 仍沿用 `inclusive-layer`，以保持兼容。
 
 ## 1. 运行与构建
 

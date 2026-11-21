@@ -7,9 +7,9 @@
 
   var dict = {
     'zh-CN': {
-      'app.title': '无障碍增强',
-      'app.subtitle': '不改动原网站，叠加朗读、视觉辅助与实时字幕',
-      'entry.label': '无障碍',
+      'app.title': '启明通听',
+      'app.subtitle': 'Vision & Voice Unbound · 不改动原网站，叠加朗读、视觉辅助与实时字幕',
+      'entry.label': '启明通听',
       'entry.open': '打开无障碍面板',
 
       'group.presets': '常用模式',
@@ -175,7 +175,7 @@
       'help.share': '复制分享链接',
       'help.shareHint': '打开链接的人会自动套用当前配色、缩放与字幕设置',
       'help.reset': '恢复默认',
-      'help.version': '版本 {v}',
+      'help.version': '版本 {v} · @烬羽鱼',
 
       'common.close': '关闭',
       'common.copy': '复制',
@@ -193,9 +193,9 @@
       'toast.capsManual': '分享设置已应用。麦克风尚未授权，请点「开始字幕」后再允许录音。'
     },
     en: {
-      'app.title': 'Accessibility Layer',
-      'app.subtitle': 'Read aloud, visual aids and live captions on top of any site',
-      'entry.label': 'A11Y',
+      'app.title': 'Vision & Voice Unbound',
+      'app.subtitle': '启明通听 · Read aloud, visual aids and live captions on top of any site',
+      'entry.label': 'Unbound',
       'entry.open': 'Open accessibility panel',
 
       'group.presets': 'Presets',
@@ -361,7 +361,7 @@
       'help.share': 'Copy share link',
       'help.shareHint': 'Opening the link applies the same theme, zoom and caption settings',
       'help.reset': 'Reset',
-      'help.version': 'Version {v}',
+      'help.version': 'Version {v} · @烬羽鱼',
 
       'common.close': 'Close',
       'common.copy': 'Copy',

@@ -12,7 +12,7 @@
 | [a11y-control](https://www.npmjs.com/package/a11y-control) | 原生 Web Component 形态的无障碍控件 | Web Component |
 | [lantun](https://github.com/rizkianakbar/lantun) | 文章朗读：句/词高亮 + 低视力/读写障碍阅读辅助 | npm 包 / 单脚本，Shadow DOM |
 | [Read Aloud](https://github.com/ken107/read-aloud) | 浏览器朗读扩展：页面内容转语音 | 浏览器扩展 |
-| **inclusive-layer** | 工具条 + **本地实时字幕** + 页面自检 + 中文增强 | 单脚本 / 本地服务 / MV3 扩展 |
+| **启明通听（Vision & Voice Unbound）** | 工具条 + **本地实时字幕** + 页面自检 + 中文增强 | 单脚本 / 本地服务 / MV3 扩展 |
 
 ## 2. 能力矩阵
 

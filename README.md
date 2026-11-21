@@ -1,11 +1,15 @@
-# inclusive-layer
+# 启明通听 · Vision & Voice Unbound
 
-**给任意网页加一层无障碍能力：正文识别、SPA 自动跟随的页面导航、词级朗读高亮、大字幕，以及不经过云端的实时字幕。**
+> **作者 / Maintainer：@烬羽鱼** · MIT License · 中文优先的无障碍增强层
+
+**启明通听（Vision & Voice Unbound）给任意网页加一层无障碍能力：正文识别、SPA 自动跟随的页面导航、词级朗读高亮、大字幕，以及不经过云端的实时字幕。**
 
 一条脚本接入，样式封装在 Shadow DOM 里，不改造原网站；听障场景可以接浏览器自带识别、本机
 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 离线识别，或抓取标签页声音的浏览器扩展。
 
-> 当前版本 `0.3.2`。仓库在本地维护，尚未推送远端；接口与协议已用自动化测试固定。
+> 中文名：**启明通听**；英文名：**Vision & Voice Unbound**。内部模块、文件名与 `window.InclusiveLayer` API 仍沿用 `inclusive-layer`，以保持已有接入兼容。
+
+> 当前版本 `0.3.2`。公开仓库：[github.com/feng01120/vision-voice-unbound](https://github.com/feng01120/vision-voice-unbound)；接口与协议已用自动化测试固定。
 
 ---
 
@@ -201,7 +205,12 @@ scripts/        # 构建、中文数据、静态服务
 - 移动端已做 390×844 与 320×568 窄屏与触控目标自动化（面板/大字幕/字幕不横向溢出，目标最小边 ≥24px）；iOS Safari、
   Android 各厂商浏览器的语音与音频采集仍未做实机矩阵。
 - 扩展只适配 Chromium；Firefox 需要另一套 API 适配。
-- 主包因新增正文/结构/词级高亮/SPA 跟随增长到 214.5 KiB（gzip 56.9 KiB）；接受“稍大一点”以换取政务长页可用性。
+- 主包因新增正文/结构/词级高亮/SPA 跟随增长到 215.0 KiB（gzip 57.1 KiB）；接受“稍大一点”以换取政务长页可用性。
+
+## 作者
+
+- **@烬羽鱼** — 项目发起与维护
+- 欢迎通过 Issue / Pull Request 参与；贡献指南见 [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## 许可与参考
 

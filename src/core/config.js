@@ -12,6 +12,7 @@
     entrySelector: '#a11yToggle, .a11y-entry, [data-a11y-entry]',
     // 是否把设置持久化到 localStorage
     persist: true,
+    // 产品显示名为「启明通听 / Vision & Voice Unbound」；存储键保持旧名以兼容已有设置
     storageKey: 'inclusive-layer:settings',
     // 调试日志
     debug: false,

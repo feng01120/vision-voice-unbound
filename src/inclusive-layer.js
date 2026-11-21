@@ -1,6 +1,9 @@
 /*!
- * inclusive-layer
+ * 启明通听 · Vision & Voice Unbound
  * 面向视障、听障、读写障碍、肢体障碍及老年人群的可嵌入网页无障碍增强工具条。
+ *
+ * 产品显示名：启明通听 / Vision & Voice Unbound。
+ * 内部命名空间、文件名与全局 API 仍沿用 inclusive-layer，以保持已有接入兼容。
  *
  * 源码按依赖顺序拆分在 src/ 下；scripts/build.js 按 manifest 合并为单文件
  * dist/inclusive-layer.js（IIFE），并把 Shadow UI 样式内联为 IL.css（一条脚本即可接入）。
@@ -9,6 +12,8 @@
   'use strict';
 
   IL.version = '0.3.2';
+  IL.productName = '启明通听';
+  IL.productNameEn = 'Vision & Voice Unbound';
   IL._instance = null;
 
   // 记录脚本自身地址，供中文增强包按相对路径加载
