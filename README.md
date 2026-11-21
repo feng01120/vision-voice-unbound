@@ -2,6 +2,8 @@
 
 > **作者 / Maintainer：@烬羽鱼** · MIT License · 中文优先的无障碍增强层
 
+[![CI](https://github.com/feng01120/vision-voice-unbound/actions/workflows/ci.yml/badge.svg)](https://github.com/feng01120/vision-voice-unbound/actions/workflows/ci.yml)
+
 **启明通听（Vision & Voice Unbound）给任意网页加一层无障碍能力：正文识别、SPA 自动跟随的页面导航、词级朗读高亮、大字幕，以及不经过云端的实时字幕。**
 
 一条脚本接入，样式封装在 Shadow DOM 里，不改造原网站；听障场景可以接浏览器自带识别、本机
@@ -9,7 +11,7 @@
 
 > 中文名：**启明通听**；英文名：**Vision & Voice Unbound**。内部模块、文件名与 `window.InclusiveLayer` API 仍沿用 `inclusive-layer`，以保持已有接入兼容。
 
-> 当前版本 `0.3.2`。公开仓库：[github.com/feng01120/vision-voice-unbound](https://github.com/feng01120/vision-voice-unbound)；接口与协议已用自动化测试固定。
+> 当前版本 `0.3.2`。公开仓库：[github.com/feng01120/vision-voice-unbound](https://github.com/feng01120/vision-voice-unbound) · [下载 v0.3.2](https://github.com/feng01120/vision-voice-unbound/releases/tag/v0.3.2)；接口与协议已用自动化测试固定。
 
 ---
 
