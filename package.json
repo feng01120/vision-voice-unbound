@@ -1,0 +1,36 @@
+{
+  "name": "inclusive-layer",
+  "version": "0.1.0",
+  "description": "面向视障、听障、读写障碍、肢体障碍及老年人群的可嵌入网页无障碍增强工具条：TTS 朗读、视觉辅助、可插拔实时字幕（ASR 适配层）。零运行时依赖，一行脚本接入。",
+  "main": "src/inclusive-layer.js",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "dev": "node scripts/build.js --watch"
+  },
+  "keywords": [
+    "accessibility",
+    "a11y",
+    "wcag",
+    "toolbar",
+    "screen-reader",
+    "tts",
+    "captions",
+    "speech-recognition",
+    "assistive-technology",
+    "inclusive"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-name/inclusive-layer.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "src",
+    "dist",
+    "docs",
+    "README.md"
+  ]
+}

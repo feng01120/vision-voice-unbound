@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+package-lock.json
+npm-debug.log*
+
+# Build output (dist 由 build 脚本生成；如需纳入版本库可注释掉下一行)
+# dist/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

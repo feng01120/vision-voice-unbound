@@ -1,0 +1,193 @@
+/* inclusive-layer  Shadow 内 UI 样式（不作用于宿主页面） */
+
+/* ---------- 悬浮入口 ---------- */
+.il-float-entry {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid #1a73e8;
+  background: #1a73e8;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  pointer-events: auto;
+  z-index: 2147483000;
+}
+.il-float-entry:hover { background: #155ab6; }
+.il-float-entry:focus-visible { outline: 3px solid #ffbf00; outline-offset: 2px; }
+
+/* ---------- 面板 ---------- */
+.il-panel {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: #fff;
+  color: #1f1f1f;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.25);
+  padding: 16px;
+  box-sizing: border-box;
+  pointer-events: auto;
+  z-index: 2147483001;
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+}
+
+.il-section { margin-bottom: 18px; }
+.il-section:last-child { margin-bottom: 0; }
+.il-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: #1a73e8;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 按钮与布局 ---------- */
+.il-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.il-field { margin: 8px 0; }
+.il-field-label, .il-range-label, .il-select-label {
+  display: block;
+  font-size: 13px;
+  margin: 4px 0;
+}
+
+.il-btn {
+  appearance: none;
+  border: 1px solid #1a73e8;
+  background: #fff;
+  color: #1a73e8;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.il-btn:hover { background: #e8f0fe; }
+.il-btn:focus-visible { outline: 3px solid #ffbf00; outline-offset: 1px; }
+
+/* ---------- 开关 ---------- */
+.il-toggle { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.il-toggle-btn {
+  border: 1px solid #999;
+  background: #fff;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #1a73e8;
+  pointer-events: auto;
+}
+.il-toggle-label { font-size: 13px; }
+
+/* ---------- 滑块 / 下拉 ---------- */
+.il-range { margin: 8px 0; }
+.il-range input[type="range"] { width: 100%; }
+.il-range-value, .il-select-label { font-size: 12px; color: #555; }
+.il-select select, .il-field select {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 13px;
+  background: #fff;
+}
+
+/* ---------- 提示与帮助 ---------- */
+.il-notice {
+  font-size: 12px;
+  color: #666;
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 8px;
+  margin: 8px 0;
+  line-height: 1.6;
+}
+.il-help-text { font-size: 12px; color: #444; line-height: 1.7; }
+
+/* ---------- 实时字幕浮层 ---------- */
+.il-cap {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(720px, 92vw);
+  background: rgba(0, 0, 0, 0.82);
+  color: #fff;
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  pointer-events: auto;
+  z-index: 2147483002;
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+}
+.il-cap[data-position="bottom"] { bottom: 16px; }
+.il-cap[data-position="top"] { top: 16px; }
+
+.il-cap-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.il-cap-btn {
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: transparent;
+  color: #fff;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.il-cap-btn:hover { background: rgba(255, 255, 255, 0.15); }
+
+.il-cap-list {
+  max-height: 180px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.6;
+}
+.il-cap-final { font-weight: 600; }
+.il-cap-interim { color: rgba(255, 255, 255, 0.72); font-style: italic; }
+.il-cap-empty { font-size: 12px; color: rgba(255, 255, 255, 0.6); padding: 4px 0; }
+.il-cap-empty.is-notice { color: #ffd966; }
+
+.il-cap[data-size="sm"] .il-cap-list { font-size: 14px; }
+.il-cap[data-size="md"] .il-cap-list { font-size: 16px; }
+.il-cap[data-size="lg"] .il-cap-list { font-size: 18px; }
+.il-cap[data-size="xl"] .il-cap-list { font-size: 22px; }
+
+/* ---------- Toast ---------- */
+.il-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 88px;
+  transform: translateX(-50%) translateY(8px);
+  background: rgba(33, 33, 33, 0.92);
+  color: #fff;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+  z-index: 2147483003;
+}
+.il-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 480px) {
+  .il-panel { width: calc(100vw - 24px); right: 12px; top: 12px; }
+}

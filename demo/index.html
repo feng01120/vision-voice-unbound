@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>inclusive-layer · 无障碍工具条演示页</title>
+  <link rel="stylesheet" href="demo.css">
+  <!-- 1. 引入样式（CSS 在前） -->
+  <link rel="stylesheet" href="../dist/inclusive-layer.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>网页无障碍增强演示页</h1>
+    <p>这一页用来验证工具条的朗读、视觉辅助与实时字幕能力。引入方式见页面底部脚本注释。</p>
+    <!-- 复用宿主已有入口：脚本会自动绑定该按钮 -->
+    <button type="button" id="a11yToggle" class="host-entry" aria-expanded="false" aria-controls="il-panel">
+      无障碍浏览
+    </button>
+  </header>
+
+  <main class="article">
+    <h2>一、朗读与指读测试</h2>
+    <p>
+      工具条可以把页面文字朗读出来：点击「开始连读」会按页面顺序逐段朗读并高亮当前段落；
+      开启「悬停指读」后，把鼠标悬停或用键盘聚焦到任意段落，即可朗读该处文字。
+    </p>
+    <p>
+      对于图片，请填写 <code>alt</code> 文本；对于无语义标签，请用 <code>title</code> 或
+      <code>role</code> 标注真实含义，朗读与读屏才能准确理解页面。
+    </p>
+
+    <figure>
+      <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+           alt="演示占位图：一张用于验证图片 alt 朗读的灰色方块">
+      <figcaption>图：图片的 alt 文本会被朗读出来。</figcaption>
+    </figure>
+
+    <h3>列表示例</h3>
+    <ul>
+      <li>视障用户：依赖朗读、高对比与屏幕阅读顺序。</li>
+      <li>听障用户：需要把现场声音转成可见字幕。</li>
+      <li>读写障碍用户：需要更大字号、宽松行距与友好字体。</li>
+      <li>老年用户：需要放大指针、清晰按钮与简洁布局。</li>
+    </ul>
+
+    <blockquote>
+      “一次集成，惠及所有访问者。”——无障碍工具条是叠加在原网站之上的增强层，不需要重建整站。
+    </blockquote>
+
+    <h2>二、视觉辅助测试</h2>
+    <p>
+      在工具条「视觉」分组里可以调整字号缩放、配色主题、行距，开关十字准线、放大指针与纯文本模式。
+      所有改动只作用于本次浏览，退出工具条后自动清理，不在页面残留样式。
+    </p>
+
+    <table class="demo-table">
+      <thead>
+        <tr><th>能力</th><th>面向人群</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>语音朗读</td><td>视障 / 读写障碍</td><td>指读 + 连读，语速音量可调</td></tr>
+        <tr><td>高对比主题</td><td>低视力</td><td>四套配色切换</td></tr>
+        <tr><td>实时字幕</td><td>听障</td><td>可插拔 ASR，首版内置浏览器识别</td></tr>
+      </tbody>
+    </table>
+
+    <h2>三、实时字幕场景</h2>
+    <p>
+      点击字幕组的「开启字幕」并允许麦克风权限，对着麦克风说话，文字会实时显示在字幕浮层。
+      课堂、会议、一对一交流都可以用这条链路把声音变成看得见的字。
+    </p>
+    <div class="chat-demo" aria-label="对话示例">
+      <p><strong>同学 A：</strong>请问这个工具条需要改原网站吗？</p>
+      <p><strong>同学 B：</strong>不需要，它是叠加层，引入一条脚本即可。</p>
+    </div>
+
+    <p class="a11y-decor">这一行带 <code>a11y-decor</code> 类，开启纯文本模式时会被隐藏。</p>
+    <p data-a11y-ignore>这一行带 <code>data-a11y-ignore</code>，朗读与字幕流程会跳过它。</p>
+  </main>
+
+  <footer class="site-footer">
+    <p>参考开源项目与文献清单见仓库 <code>REFERENCES.md</code>；接入指南见 <code>docs/</code>。</p>
+  </footer>
+
+  <!-- 2. 引入脚本（建议 body 底部；自动初始化，也可显式 InclusiveLayer.init(config)） -->
+  <script src="../dist/inclusive-layer.js"></script>
+  <script>
+    // 可选：显式覆盖配置（不写这段则使用默认 + 自动初始化）
+    // window.InclusiveLayerConfig = { lang: 'zh-CN', captions: { provider: 'auto' } };
+  </script>
+</body>
+</html>
