@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "inclusive-layer · 网页无障碍增强与标签页字幕",
+  "version": "0.2.0",
+  "description": "给任意网页加一层无障碍工具条，并把当前标签页的声音变成本地实时字幕（不经过云端）。",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "tabCapture",
+    "offscreen",
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "开启 / 关闭无障碍字幕"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["vendor/inclusive-layer.js", "vendor/inclusive-layer-zh.js"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ]
+}

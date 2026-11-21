@@ -1,0 +1,14 @@
+# 本地字幕服务依赖
+#
+# mock 模式零依赖，仅需 Python 3.8+。
+# 真实离线识别（--engine sherpa）需要：
+sherpa-onnx>=1.10
+numpy>=1.24
+
+# 说明：
+# 1) `pip install -r server/requirements.txt`
+# 2) 下载流式模型，例如 14M 中文 zipformer（见 server/README.md）
+# 3) python3 server/asr_server.py --engine sherpa --model-dir models/...
+#
+# 声纹（可选）：
+# 另需一个说话人 embedding onnx 模型，通过 --speaker-model 指定。

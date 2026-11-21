@@ -2,21 +2,10 @@
  * inclusive-layer / captions/provider
  * ASR 适配层：Provider 接口契约与注册中心。
  *
- * 一个 Provider 只需实现以下成员即可被字幕模块接入：
- *
- *   id        {string}            唯一标识，如 'web-speech'、'sherpa-onnx-wasm'
- *   label     {string}            展示名
- *   supported {function():boolean} 当前环境是否可用
- *   start     {function(opts)}    开始识别；opts = { lang, interim }
- *   stop      {function()}         停止识别并释放麦克风 / 连接
- *   on        {function(event, cb)}  订阅事件：
- *                                   'partial' -> { text, speaker? }
- *                                   'final'   -> { text, speaker? }
- *                                   'error'   -> { message }
- *                                   'state'   -> 'idle' | 'running' | 'error'
- *   off       {function(event, cb)} 取消订阅
- *
- * 说话人字段 speaker 为预留位：单通道识别可留空；支持声纹分离的 Provider 可填入 'spk1' 等。
+ * Provider 需实现：
+ *   id / label / supported() / start(opts) / stop() / on(evt, cb) / off(evt, cb)
+ * 事件：partial / final / error / state
+ * autoEligible === false 的 Provider 不参与 auto 自动选择（如需要显式配置的扩展桥）。
  */
 (function (IL) {
   'use strict';
@@ -28,25 +17,34 @@
 
   Registry.prototype.register = function (provider) {
     if (!provider || !provider.id) throw new Error('Provider 必须包含 id');
+    if (!this.providers[provider.id]) this.order.push(provider.id);
     this.providers[provider.id] = provider;
-    if (this.order.indexOf(provider.id) === -1) this.order.push(provider.id);
     return provider;
   };
 
-  Registry.prototype.get = function (id) {
-    return this.providers[id] || null;
-  };
+  Registry.prototype.get = function (id) { return this.providers[id] || null; };
+
+  Registry.prototype.has = function (id) { return !!this.providers[id]; };
 
   Registry.prototype.list = function () {
     var self = this;
     return this.order.map(function (id) { return self.providers[id]; });
   };
 
-  /** 按名称解析；auto 时返回第一个 supported 的 Provider；都不可用返回 null。 */
   Registry.prototype.resolve = function (prefer) {
     if (prefer && prefer !== 'auto') return this.get(prefer);
-    var found = this.list().filter(function (p) { return p.supported(); })[0];
-    return found || null;
+    var list = this.list();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].autoEligible === false) continue;
+      if (list[i].supported()) return list[i];
+    }
+    return null;
+  };
+
+  Registry.prototype.unregister = function (id) {
+    delete this.providers[id];
+    var idx = this.order.indexOf(id);
+    if (idx !== -1) this.order.splice(idx, 1);
   };
 
   IL.captions = IL.captions || {};

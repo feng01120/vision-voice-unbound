@@ -1,139 +1,178 @@
-# ASR 接入指南（语音 → 可见字幕）
+# 接入自己的实时字幕引擎
 
-inclusive-layer 把「声音转文字」抽象成可插拔的 **Provider 适配层**。首版内置浏览器 Web Speech Provider；
-需要离线、隐私友好、可区分说话人或对接私有转写网关时，按本文实现并注册一个自定义 Provider 即可，字幕浮层与导出能力无需改动。
+字幕层不绑定任何一家 ASR。页面只认一个很薄的 Provider 契约，浏览器识别、本地 sherpa、扩展推送都按同一套事件工作。
+本文面向想接私有网关、其他离线模型或自研 diarization 的开发者。
 
-## 1. 为什么需要适配层
+## 1. 先选路线
 
-浏览器原生 Web Speech API 上手最快，但存在明确边界（详见 README「能力边界」）：
+| 路线 | 采集来源 | 识别位置 | 适用 |
+| --- | --- | --- | --- |
+| `web-speech` | 默认麦克风 | 浏览器/系统 | 零部署试用；跨浏览器差异大，无说话人 |
+| `sherpa-ws` | 麦克风（浏览器采集） | 本机 Python 服务 | 离线、隐私友好、可加声纹；推荐 |
+| `extension` | 当前标签页音轨 | 本机 Python 服务 | 听视频/会议回放，不采集环境音 |
+| 自定义 Provider | 由你决定 | 由你决定 | 私有网关、其他模型、云端 |
 
-- 只采集默认麦克风，无法抓取系统 / 视频音轨；
-- 无说话人分离；
-- 识别质量与跨浏览器行为由厂商决定，不可固定版本复现；
-- 移动端支持不一致（Firefox Android 不支持，Safari iOS 后台标签页不稳定）。
+`captions.provider='auto'` 只会在 `autoEligible !== false` 的 Provider 中按注册顺序取第一个 `supported()` 为真者：
+本地 `sherpa` 配了 `url` 就优先它，否则回退 `web-speech`。扩展桥需要显式指定或由扩展启动。
 
-对成本敏感、要求数据不出本机的公益 / 课堂 / 会议场景，通常需要本地 ASR（如 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)，基于 onnxruntime，支持离线流式识别、VAD、说话人识别）或私有转写服务。适配层让这两种路线可以互换。
+## 2. Provider 契约
 
-## 2. Provider 接口契约
+```js
+{
+  id: 'my-asr',                 // 唯一 id，配置里用 captions.provider
+  label: '我的识别服务',
+  autoEligible: false,          // 可选；false 时不被 auto 选中
+  supported(): boolean,         // 当前浏览器/配置是否可用
+  start(opts): void,            // opts = { lang, interim, source }
+  stop(): void,
+  on(evt, cb): void,            // partial | final | error | state
+  off(evt, cb): void
+}
+```
 
-一个 Provider 是一个普通对象，实现以下成员：
-
-| 成员 | 类型 | 说明 |
-| --- | --- | --- |
-| `id` | `string` | 唯一标识，如 `'sherpa-onnx-wasm'`、`'private-gateway'` |
-| `label` | `string` | 展示名 |
-| `supported()` | `() => boolean` | 当前环境是否可用 |
-| `start(opts)` | `(opts: { lang, interim }) => void` | 开始识别 |
-| `stop()` | `() => void` | 停止并释放麦克风 / 连接 |
-| `on(event, cb)` | `(event, cb) => this` | 订阅事件 |
-| `off(event, cb)` | `(event, cb) => this` | 取消订阅 |
-
-事件回调载荷：
+事件载荷：
 
 | 事件 | 载荷 | 说明 |
 | --- | --- | --- |
-| `partial` | `{ text, speaker? }` | 识别中的临时文本 |
-| `final` | `{ text, speaker? }` | 落定文本 |
-| `error` | `{ message }` | 错误；`message === 'no-microphone'` 表示权限被拒 |
-| `state` | `'idle' \| 'running' \| 'error'` | 运行状态 |
+| `partial` | `{ text, speaker? }` | 识别中的临时文本，可多次；为空表示清空 |
+| `final` | `{ text, speaker? }` | 落定句；前端写入历史并清除临时文本 |
+| `error` | `{ message }` | 显示为可读提示；`message` 建议用稳定英文码，前端做映射 |
+| `state` | `'running' \| 'idle' \| 'error' \| 'reconnecting'` | 驱动按钮与状态点 |
 
-`speaker` 为预留字段：单通道识别留空；支持声纹分离的 Provider 可填入 `'spk1'` 等标识，字幕浮层会以 `[spk1] 文本` 显示。
+约定：
 
-## 3. 内置 Web Speech Provider 兼容现状
+- `start()` 后必须先发 `state: 'running'`，失败发 `error` + `state: 'error'`；
+- `stop()` 必须释放麦克风/WebSocket/定时器，并发 `state: 'idle'`；
+- 同一个 Provider 实例可能被多次 start/stop，回调不能重复绑定；
+- 不要在 `final` 里重复发送已经落定的整段历史，前端只追加新句。
 
-> 以下为公开资料整理的大致现状，具体以目标浏览器实测为准。
-
-| 浏览器 | 识别支持 | 备注 |
-| --- | --- | --- |
-| Chrome（桌面 / Android） | 支持 | `webkitSpeechRecognition`；139 起支持无前缀 |
-| Edge（桌面） | 支持 | Chromium 内核；个别旧版本曾出现网络识别故障 |
-| Safari 14.1+（macOS）/ 14.5+（iOS） | 部分支持 | 仅 `webkit` 前缀；iOS 后台标签页不稳定 |
-| Firefox 160+（桌面） | 支持 | 端侧识别；Firefox Android 不支持 |
-| Opera | 支持 | Chromium 内核 |
-
-共性限制：仅麦克风输入；无说话人分离；标点 / 停顿 / 大小写行为跨浏览器不一致。
-
-## 4. 对接本地 sherpa-onnx WebSocket 服务
-
-### 4.1 服务端
-
-参考 [sherpa-onnx 官方文档](https://k2-fsa.github.io/sherpa/onnx/) 启动一个流式识别 WebSocket 服务（支持中文流式模型、Silero VAD、可选说话人识别 / 声纹分离）。服务端需能接收客户端音频帧，并回推 JSON 文本帧。
-
-### 4.2 客户端协议约定
-
-服务端推送的文本帧（JSON）：
-
-```json
-{ "type": "partial", "text": "识别中…", "speaker": "spk1" }
-{ "type": "final",   "text": "落定文本",  "speaker": "spk1" }
-{ "type": "error",   "message": "错误说明" }
-```
-
-客户端可发送：
-
-```json
-{ "type": "start", "lang": "zh-CN" }
-{ "type": "stop" }
-```
-
-### 4.3 注册 Provider
-
-仓库已内置一个 WebSocket 骨架 `RemoteProvider`，指向你的本地服务即可：
+注册：
 
 ```js
-// 在 inclusive-layer 初始化之后
-var remote = InclusiveLayer.registerProvider
-  ? null
-  : null;
-
-// 方式一：使用内置骨架
-var provider = IL.captions.createRemoteProvider('ws://127.0.0.1:8080/asr');
-InclusiveLayer.registerProvider(provider);
-
-// 方式二：把字幕 provider 指定为该 Provider
-InclusiveLayer.init({ captions: { provider: 'remote-stream' } });
-```
-
-> `IL.captions` 为内部命名空间；对外推荐通过 `InclusiveLayer.registerProvider(provider)` 注册。
-> 若需要在浏览器内直接跑离线模型，可参考 sherpa-onnx 的 WASM / Web 示例，把识别结果按上述契约桥接到 Provider。
-
-### 4.4 自定义 Provider 示例
-
-```js
-var myProvider = {
-  id: 'my-local-asr',
-  label: '我的本地识别服务',
-  supported: function () { return true; },
-  _handlers: {},
-  on: function (ev, cb) { (this._handlers[ev] = this._handlers[ev] || []).push(cb); return this; },
-  off: function (ev, cb) { /* 按需实现 */ },
-  _emit: function (ev, p) { (this._handlers[ev] || []).forEach(function (cb) { cb(p); }); },
-
-  start: function (opts) {
-    // 1. 采集麦克风 / 音频流
-    // 2. 送入本地模型或私有服务
-    // 3. 收到结果后：
-    //    this._emit('partial', { text: '临时文本' });
-    //    this._emit('final',   { text: '落定文本', speaker: 'spk1' });
+InclusiveLayer.registerProvider({
+  id: 'my-asr',
+  label: '我的识别服务',
+  autoEligible: false,
+  supported() { return !!window.MyAsr; },
+  start(opts) {
+    this._unsub = MyAsr.start({ lang: opts.lang, onText: (text, speaker) => {
+      this._emit('final', { text, speaker });
+    }});
+    this._emit('state', 'running');
   },
-  stop: function () { /* 释放资源 */ }
-};
-
-InclusiveLayer.registerProvider(myProvider);
-InclusiveLayer.init({ captions: { provider: 'my-local-asr' } });
+  stop() { if (this._unsub) this._unsub(); this._emit('state', 'idle'); },
+  // on/off/_emit 可用一个简单事件表实现
+  on(e, cb) { (this._h[e] = this._h[e] || []).push(cb); },
+  off(e, cb) { this._h[e] = (this._h[e] || []).filter((f) => f !== cb); },
+  _emit(e, p) { (this._h[e] || []).slice().forEach((f) => f(p)); }
+});
+InclusiveLayer.init({ captions: { provider: 'my-asr' } });
 ```
 
-## 5. 离线、隐私与说话人分离要点
+## 3. 本地 WebSocket 协议（sherpa 路线）
 
-- **音频不出本机**：优先选择端侧模型（本地 sherpa-onnx / WASM），避免音频经过第三方云转写。
-- **说话人分离**：单通道 Web Speech 无法提供；需要区分谁说什么时，在 Provider 侧接入声纹 /  diarization 能力，并在 `final` 载荷中回填 `speaker`。
-- **降噪与远场**：嘈杂环境建议配合 VAD、降噪与近讲麦克风；字幕准确率受口音、距离、背景噪声影响明显。
-- **容量与延迟**：本地模型在低端设备上的实时率（RTF）需实测；多人场景注意并发与模型内存占用。
+这是 `server/asr_server.py` 与 `src/modules/captions/sherpa-ws.js` 共同实现的协议；自定义网关照此实现即可复用前端。
 
-## 6. 验证清单
+### 连接
 
-- [ ] 不授予麦克风权限时，浮层给出明确提示，不卡死。
-- [ ] 识别中断 / 网络断开后，停止按钮可正常释放资源。
-- [ ] 切换 Provider 后旧连接 / 麦克风已释放，无重复采集。
-- [ ] 落定文本可复制、可导出 TXT，临时文本不进入历史记录。
-- [ ] 目标场景（课堂 / 会议 / 一对一）下实测准确率与延迟可接受。
+```text
+ws://127.0.0.1:8765
+```
+
+### 客户端 → 服务端
+
+```json
+{"type":"config","lang":"zh-CN","sampleRate":16000,"format":"pcm16","channels":1}
+```
+
+随后发送二进制帧：**PCM16 little-endian、单声道、16 kHz**。每帧建议 20–100 ms（640–3200 字节）。
+结束时发送：
+
+```json
+{"type":"stop"}
+```
+
+### 服务端 → 客户端
+
+```json
+{"type":"ready","engine":"sherpa","sampleRate":16000}
+{"type":"partial","text":"识别中","speaker":"1"}
+{"type":"final","text":"落定的一句","speaker":"1"}
+{"type":"error","code":"engine-init-failed","message":"..."}
+```
+
+- `ready` 在 `config` 校验通过后发送；前端不等 `ready` 就开始推流，服务端会缓存最多 32 帧。
+- `partial` 可多次；`final` 后前端清除临时文本。
+- `speaker` 可选，字符串编号；前端按编号着色并允许改名。
+- `error` 后前端会停止采集；服务端可选择关闭连接。
+
+### 保活与关闭
+
+服务端实现标准 WebSocket ping/pong；客户端断线后按 `sherpa.reconnect` 与 `maxRetries` 指数退避（0.5s 起，封顶 8s）。
+
+## 4. 音频采集参数
+
+浏览器侧用 `AudioContext` 取样，`ScriptProcessor`（兼容性优先）把浮点样本转成 PCM16：
+
+```js
+const ctx = new AudioContext({ sampleRate: 16000 });
+const src = ctx.createMediaStreamSource(stream);
+const node = ctx.createScriptProcessor(1024, 1, 1);
+node.onaudioprocess = (e) => {
+  const f32 = e.inputBuffer.getChannelData(0);
+  const pcm = new Int16Array(f32.length);
+  for (let i = 0; i < f32.length; i++) {
+    const s = Math.max(-1, Math.min(1, f32[i]));
+    pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+  }
+  ws.send(pcm.buffer);
+};
+src.connect(node); node.connect(ctx.destination);
+```
+
+注意：
+
+- `AudioContext` 的采样率不一定等于请求值，服务端需按 `config.sampleRate` 解释流；不一致会变调/识别率下降。
+- 标签页采集（扩展）用 `chrome.tabCapture` + offscreen，保留原标签页可听播放（把音轨再接回 `destination`）。
+- 停止时依次断开节点、停 track、关 AudioContext，避免麦克风指示灯常亮。
+
+## 5. 说话人
+
+`sherpa` 服务可加载 `campplus.onnx` 做在线声纹聚类：每个落定句提取 embedding，和已有质心比较，超过阈值归入同一人，否则新建（上限 6 人，超出归到最接近者）。
+这是**在线聚类**，不是离线全局 diarization：
+
+- 句段太短、噪声大时 embedding 不稳，容易串号；
+- 两人音色接近时可能合并；
+- 编号只在一场会话内有效，不跨连接持久化。
+
+若要更准，可在自己的 Provider 里接完整的离线 diarization，把结果放在 `final.speaker`。
+
+## 6. 延迟与模型选择
+
+| 模型 | 体积 | 特点 |
+| --- | --- | --- |
+| `streaming-zipformer-zh-14M` | 约 71 MB | 轻、启动快；准确率一般，适合演示/低配机 |
+| `streaming-zipformer-bilingual-zh-en` | 更大 | 中英混说 |
+| 其他 sherpa 流式模型 | — | 只要目录含 `tokens.txt` + encoder/decoder/joiner 即可 |
+
+延迟主要来自：帧大小（20–100 ms）、模型 lookahead、端点检测。演示环境实测 5.6 秒音频约 0.24 秒识别完成（云主机 CPU），
+实时流式场景端到端通常在数百毫秒级，取决于机器与模型。
+
+## 7. 安全
+
+- 服务默认只监听 `127.0.0.1`；不要直接暴露公网。
+- Origin 白名单默认允许：空 Origin（本机非浏览器客户端）、`chrome-extension://`、`moz-extension://`、`localhost`、`127.0.0.1`；
+  需要别的来源用 `--allow-origin` 显式追加，不要用通配放过任意网页。
+- 单连接文本消息上限 64 KB，最大并发连接 32；超限会拒绝，避免慢客户端拖垮服务。
+- 服务不落盘音频/文本；生产环境仍建议加反向代理鉴权与 TLS（`wss://`）。
+
+## 8. 调试清单
+
+| 现象 | 排查 |
+| --- | --- |
+| 一直无字幕 | 服务是否 `ready`？地址是否 `ws://`？页面 origin 是否被白名单拒绝？ |
+| `origin-not-allowed` | 用 `--allow-origin http://your-host:port`，或从 localhost 打开页面 |
+| 有 `partial` 无 `final` | 是否发了 `stop`？端点检测是否触发？音频是否持续静音？ |
+| 字幕乱码/变调 | 采样率不一致；确认 16 kHz、单声道、PCM16LE |
+| 首个字延迟大 | 模型首次推理加载；预热一次或换更小模型 |
+| 说话人乱 | 关掉声纹，或换更稳的 speaker embedding 模型 |

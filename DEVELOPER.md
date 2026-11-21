@@ -1,112 +1,177 @@
-# 开发说明（DEVELOPER）
+# 开发说明
 
-面向想阅读源码、二次开发或贡献代码的开发者。
+面向要读源码、改行为或提 PR 的开发者。用户向文档见 [README](README.md) 与 [docs/](docs/)。
 
-## 1. 架构概览
-
-```
-window.InclusiveLayer (IL)
-├── core/        基础设施：配置、持久化、事件总线、DOM 工具、文案、日志
-├── modules/     业务模块
-│   ├── reader.js        TTS 朗读（指读 / 连读）
-│   ├── visual.js        视觉辅助（缩放 / 主题 / 十字线 / 指针 / 阅读模式）
-│   └── captions/        实时字幕
-│       ├── provider.js      Provider 注册中心与接口契约
-│       ├── web-speech.js     内置 Web Speech Provider
-│       ├── remote.js         本地 / 私有 ASR WebSocket 骨架
-│       └── index.js          字幕浮层控制器
-├── ui/          界面：工具条、通用控件、Toast
-├── api.js       对外公共 API 与自动初始化
-└── inclusive-layer.js   命名空间、版本号、实例工厂
-```
-
-### 上下文（ctx）
-
-`createInstance()` 组装出一个上下文对象，传给各模块：
-
-```js
-ctx = {
-  config,      // 合并后的配置（默认值 <- 本地持久化 <- 用户配置）
-  store,       // localStorage 容错封装
-  bus,         // 事件总线
-  i18n,        // 文案
-  shadowRoot   // Shadow DOM 根节点（隔离 UI 挂载点）
-}
-```
-
-控制器集合 `controllers = { reader, visual, captions }` 与 `toolbar` 由工厂创建并互相持有引用。
-
-### 生命周期
-
-- `init(config?)`：若已有实例先 `destroy()`，再 `_createInstance()` 重建。
-- 模块构造函数只保存引用与绑定事件，不做重活；`toolbar.init()` 负责挂载入口与面板。
-- `destroy()`：依次销毁 reader / visual / captions / toolbar，移除 Shadow Host 与全部注入样式。
-
-## 2. 配置合并顺序
-
-```
-IL.config.DEFAULTS  ←  localStorage 持久化  ←  init(userConfig)
-```
-
-`config.resolve()` 深合并；`store` 在存储被禁用时自动降级到内存，不抛异常。
-
-## 3. 构建
-
-零第三方依赖。`scripts/build.js` 按 `MANIFEST` 顺序拼接源码为单文件：
+## 1. 运行与构建
 
 ```bash
-npm run build
-# 产物：dist/inclusive-layer.js（IIFE）、dist/inclusive-layer.css
+npm install                 # 仅开发依赖：jsdom、puppeteer-core、ws、拼音/简繁数据
+node scripts/build.js       # dist/inclusive-layer.js（内联 CSS）
+node scripts/build-zh.js    # dist/inclusive-layer-zh.js（可选中文包）
+node scripts/serve.js       # 静态服务 + demo，默认 8099
+npm test                    # jsdom 单测 + 服务端单测
+npm run test:asr            # Node ↔ Python mock WebSocket 集成
+npm run test:e2e            # Edge 无头 + 假麦克风
 ```
 
-- 源码为普通脚本（非 ES Module），每个文件通过 `window.InclusiveLayer = window.InclusiveLayer || {}` 挂命名空间，便于直接按顺序在页面调试。
-- 新增源码文件时，记得同步更新 `scripts/build.js` 的 `MANIFEST` 顺序。
+Node ≥ 18。Windows 上 `python` 可用即可；Linux/macOS 可用 `python3`，命令按环境替换。
 
-## 4. 扩展点
+## 2. 目录
 
-### 4.1 新增 ASR Provider
+```
+src/
+  inclusive-layer.js     命名空间、版本、实例工厂、hash 应用
+  api.js                 公共 API 与自动初始化
+  core/
+    logger.js            调试日志
+    config.js            默认配置、深合并、deepFreeze
+    store.js             localStorage 容错封装
+    bus.js               实例事件总线
+    dom.js               Shadow host、样式注入、可忽略节点判断
+    i18n.js              中英文案
+    hash.js              #il= 解析/生成与白名单
+    shortcuts.js         Alt+A/R/C
+  modules/
+    reader.js            TTS：收集、分句、连读、指读、选区、高亮
+    visual.js            缩放/主题/间距/阅读尺/纯文本/大指针
+    presets.js           预设组合
+    audit.js             11 条静态检查与 Markdown 报告
+    captions/
+      provider.js        Provider 契约 + 注册中心（注册顺序即 auto 优先级）
+      transforms.js      拼音/简繁（依赖中文包数据）
+      audio.js           getUserMedia → AudioContext → PCM16
+      web-speech.js      浏览器 SpeechRecognition
+      sherpa-ws.js       本地/私有 WebSocket + 重连
+      external.js        扩展 postMessage 桥
+      index.js           字幕控制器：渲染、导出、说话人、去重
+  ui/
+    widgets.js           按钮/开关/滑块/下拉等无框架控件
+    toast.js             轻提示
+    toolbar.js           面板、分组、预设、分享、自检入口
+  zh/pack.js             中文包入口（注册 transforms 数据）
+  inclusive-layer.css    Shadow UI 样式（构建时内联）
+```
 
-实现 [asr-guide.md](docs/asr-guide.md) 第 2 节的接口契约，调用 `InclusiveLayer.registerProvider(provider)` 注册；
-配置 `captions.provider` 指定该 Provider，或留 `auto` 让其按 `supported()` 回退。
+`scripts/build.js` 的 `MANIFEST` 决定拼接顺序，新增源文件必须插到依赖之前（例如 Provider 要在 `index.js` 前）。
 
-### 4.2 新增视觉主题
+## 3. 一次初始化的调用链
 
-1. 在 `src/modules/visual.js` 的 `THEME_CSS` 增加主题 CSS；
-2. 在 `config.js` 的 `visual.theme` 注释与 README 配置表补充取值；
-3. 在 `ui/toolbar.js` 的主题下拉选项中加入对应文案（`i18n` 键 `visual.theme.<key>`）。
+```text
+script load
+  → api.js autoInit()
+  → IL.init(cfg)
+  → createInstance(userConfig)
+      store 读取持久化 → config.resolve(saved + userConfig)
+      IL.configNow = config
+      dom.ensureShadowHost()          固定 id=inclusive-layer-host
+      new Registry() + 注册 sherpa/web-speech/extension
+      new Reader / Visual / Captions
+      ctx.registry = registry         ← 面板渲染字幕区需要
+      new Toolbar + init()
+      applyHashConfig()
+      visual.applyAll()
+```
 
-### 4.3 新增面板控件
+要点：
 
-在 `ui/widgets.js` 复用现有控件工厂（`button / toggle / range / select`），在对应分组的 `_build*Group()` 中挂载，
-读写控制器配置方法；需要持久化的配置在 `config.js` 默认值中声明。
+- **默认配置必须深拷贝**：`config.resolve` 基于冻结的 `DEFAULTS`，任何运行时修改都落到副本；否则“复位”会回到被污染的值。
+- **UI 只通过 `ctx` 拿依赖**：面板渲染时 registry 不在 controllers 里，必须挂到 `ctx`。
+- **字幕渲染前惰性 `attach()`**：面板没打开时 `_list` 还不存在。
+- **销毁顺序**：reader → visual → captions → toolbar，再移除 host；`destroy()` 必须释放麦克风、TTS、定时器与事件监听。
 
-### 4.4 新增事件
+## 4. 样式注入（为什么一条脚本就够）
 
-通过 `ctx.bus.on/off/emit` 收发；在 README「事件」表登记载荷结构。
+`build.js` 把 `src/inclusive-layer.css` 读成字符串，生成：
 
-## 5. 编码约定
+```js
+IL.css = "..."   // JSON.stringify 后的整份样式
+```
 
-- **无第三方运行时依赖**；如确需引入，优先评估体积、隐私与可离线性。
-- DOM 操作需容错：元素可能不存在、属性可能缺失；避免假设浏览器 API 一定可用（先特性检测）。
-- 作用于宿主页面的样式必须通过 `dom.injectHostStyle(id, css)` 注入，并在 `destroy()` 中可清理；
-  隔离 UI 一律挂到 `shadowRoot`。
-- 文案走 `i18n.t(key)`，不要在代码里硬编码中文 / 英文。
-- 注释使用中文，复杂逻辑说明「为什么」，而非复述代码。
-- 不使用 ES Module `import/export`（构建为拼接单文件）；不使用需要转译的新语法。
+`dom.applyShadowStyles(shadowRoot)`：
 
-## 6. 本地调试
+1. 优先 `new CSSStyleSheet()` + `replaceSync(IL.css)`，塞进 `shadowRoot.adoptedStyleSheets`；
+2. 不支持时创建 `<style>`，设置 `textContent`，必要时带 `styleNonce`；
+3. 宿主页面的 `<link>` 样式表**不会**穿过 Shadow 边界，这是 0.1 的真实缺陷，不要再引外部 CSS。
 
-1. `npm run build` 生成 `dist/`；
-2. 直接用浏览器打开 `demo/index.html`（file:// 亦可，产物为普通脚本，不受 ES Module CORS 限制）；
-3. 控制台可用 `InclusiveLayer.state()` 查看状态，`InclusiveLayer.reset()` 恢复默认。
+修改 `src/inclusive-layer.css` 后必须重新 `build`，否则 dist 里的内联副本不会变。`dist/inclusive-layer.css` 仅作阅读/差异参考。
 
-开发期也可在 HTML 中按 `MANIFEST` 顺序逐个引入 `src/` 下脚本与 `src/inclusive-layer.css`，便于断点调试。
+## 5. 字幕 Provider 开发
 
-## 7. 自测路径
+契约、事件与协议见 [docs/asr-guide.md](docs/asr-guide.md)。代码侧约束：
 
-- [ ] 打开 / 关闭面板，`Esc` 可关闭。
-- [ ] 连读：逐段朗读、高亮跟随、停止后清高亮。
-- [ ] 视觉：缩放、四套主题、行距、十字线、指针、阅读模式切换生效；destroy 后无残留样式。
-- [ ] 字幕：开启 → 临时 / 落定文本区分；复制、导出、清空可用；不支持时给出提示。
-- [ ] 刷新页面后持久化设置生效；`reset()` 后回到默认并清空存储。
-- [ ] 控制台无报错；无对宿主页面全局变量 / 样式的污染。
+- `Registry.register()` 顺序决定 `auto` 优先级；`autoEligible === false` 的 Provider 不会被 `auto` 选中。
+- `Captions._bindProvider()` 每次启动都先解绑旧回调；Provider 自己不要重复 `on()`。
+- `start(opts)` 的 `opts = { lang, interim, source }`；`source` 为 `mic` 或 `external`。
+- `final` 只追加新句；`Captions` 会对同文同人 1.5 秒内去重。
+- 失败分支必须释放采集：`SherpaProvider` 在 WS 错误、麦克风失败、`error` 消息时都会 `_stopCapture()`。
+- 服务端 `error`/`origin-not-allowed` 会先停采集再提示，避免“报错了还在录”。
+
+## 6. 本地服务
+
+`server/asr_server.py` 不依赖第三方 WebSocket 库，自己实现 RFC6455：
+
+- 握手：校验 `Upgrade: websocket`、`Sec-WebSocket-Key`，回 101；
+- 帧：支持分片、掩码解析、ping/pong、close；
+- 每连接一个有界发送队列，广播只入队不阻塞 accept；
+- 默认最大 32 连接、文本消息 64 KB、Origin 白名单；
+- `MockEngine` 按音频时长推进示例文本；`SherpaEngine` 懒加载模型，`SpeakerTracker` 做在线聚类（上限 6）。
+
+新增引擎：实现 `start(sample_rate)`、`accept(frame)`、`finish()` 风格的最小接口即可，参考现有两个类。
+
+## 7. 扩展
+
+MV3 链路：
+
+```text
+点击扩展图标
+  → background: 注入 content.js（幂等）→ 注入 vendor/inclusive-layer.js
+  → executeScript bootPage：若页面在跑别的 Provider 先 stop，再切 extension/external
+  → chrome.tabCapture.getMediaStreamId → offscreen
+  → offscreen: getUserMedia(tab) → AudioContext → PCM16 → WS
+  → WS final/partial → offscreen → background → content → window.postMessage
+  → 页面 ExternalProvider → 字幕 UI
+```
+
+注意：
+
+- `content.js` 用 `window.__IL_CONTENT_READY__` 防重复注入；
+- `bootPage` 必须等增强层真正初始化成功再开采集，失败要关 offscreen 并把 badge 置 `!`；
+- offscreen 等 `ready` 最多 5 秒；停止时延迟 300 ms 关 WS，避免丢最后一句；
+- `extension/vendor/` 需手动放构建产物，详见 `extension/README.md`。
+
+## 8. 测试结构
+
+| 文件 | 作用 |
+| --- | --- |
+| `tests/helpers.js` | jsdom 环境、语音/媒体/权限桩、加载 dist |
+| `tests/unit.test.js` | 26 项行为测试（使用 dist，改源码后先 build） |
+| `server/test_units.py` | Origin、说话人上限、mock 推进 |
+| `tests/sherpa-mock.test.mjs` | 启 Python mock + Node WS 客户端，验证协议 |
+| `tests/sherpa-real.test.mjs` | 有模型才跑；验证真实识别与说话人 |
+| `tests/e2e.test.mjs` | Edge 无头 + 假麦克风，跑页面→采集→WS→字幕 DOM |
+
+单测直接读 `dist/`，所以**改 `src/` 后先 `npm run build` 再跑测试**，否则测的是旧包。E2E 需要本机 Edge 路径与
+`--use-fake-device-for-media-stream`，页面 origin 必须是 localhost/127.0.0.1 才被服务端 Origin 放行。
+
+## 9. 代码约定
+
+- 原生 ES5 风格 IIFE（`var`/`prototype`），不引入运行时框架；构建只拼接、不转译。
+- 所有用户可见文案走 `i18n.t()`，中英各一份；新增键两边都补。
+- 所有注入样式带 `il-` 前缀或限定在 Shadow 内；宿主页面样式只通过 `[data-il-style]` 单点注入并在销毁时移除。
+- 可忽略节点统一用 `IL.dom.isIgnored()`：`data-a11y-ignore`、`.a11y-hide`、`aria-hidden="true"` 祖先、工具条自身。
+- 事件名用 `模块:动作`（`reader:state`、`captions:state`），载荷保持可序列化。
+- 新增配置项必须进 `DEFAULTS`，并考虑持久化白名单（`ctx.saveConfig`）。
+
+## 10. 发布检查
+
+```bash
+npm run build:all
+node --check dist/inclusive-layer.js
+node --check dist/inclusive-layer-zh.js
+npm test
+npm run test:asr
+# 有模型时：IL_MODEL_DIR=... npm run test:asr:real
+npm run test:e2e
+```
+
+再手动确认：一条脚本接入无 CSS、Shadow 样式生效、分享链接不抢麦克风、扩展停止后麦克风指示灯熄灭。

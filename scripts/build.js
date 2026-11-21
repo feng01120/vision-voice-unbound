@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 极简构建：按 manifest 顺序拼接 src 下的普通脚本为 IIFE 单文件，复制样式到 dist。
- * 零第三方依赖；Node >= 18 即可运行。
+ * 构建主包：按 manifest 顺序拼接源码为 IIFE 单文件，并把 Shadow UI 样式内联进 JS。
+ * 零第三方运行时依赖；Node >= 18。
  *
  * 用法：node scripts/build.js
  */
@@ -20,11 +20,18 @@ const MANIFEST = [
   'core/bus.js',
   'core/dom.js',
   'core/i18n.js',
+  'core/hash.js',
+  'core/shortcuts.js',
   'modules/reader.js',
   'modules/visual.js',
+  'modules/presets.js',
+  'modules/audit.js',
   'modules/captions/provider.js',
+  'modules/captions/transforms.js',
+  'modules/captions/audio.js',
   'modules/captions/web-speech.js',
-  'modules/captions/remote.js',
+  'modules/captions/sherpa-ws.js',
+  'modules/captions/external.js',
   'modules/captions/index.js',
   'ui/widgets.js',
   'ui/toast.js',
@@ -32,23 +39,28 @@ const MANIFEST = [
   'api.js'
 ];
 
-function read(file) {
-  return fs.readFileSync(path.join(srcDir, file), 'utf8');
+function read(rel) {
+  const p = path.join(srcDir, rel);
+  if (!fs.existsSync(p)) throw new Error('缺少源文件: ' + rel);
+  return fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '');
 }
 
 function main() {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   fs.mkdirSync(distDir, { recursive: true });
 
+  const css = read('inclusive-layer.css');
   const banner = `/*! inclusive-layer v${pkg.version} | ${pkg.license} | ${pkg.description} */\n`;
-  const body = MANIFEST.map((f) => `\n/* ===== ${f} ===== */\n` + read(f)).join('\n');
+  const cssBlock = `(function (IL) {\n  IL.css = ${JSON.stringify(css)};\n})(window.InclusiveLayer = window.InclusiveLayer || {});\n`;
 
-  fs.writeFileSync(path.join(distDir, 'inclusive-layer.js'), banner + body + '\n', 'utf8');
+  const body = MANIFEST.map((f) => `\n/* ===== ${f} ===== */\n` + read(f)).join('\n');
+  const out = banner + '\n/* ===== inline css ===== */\n' + cssBlock + body + '\n';
+
+  fs.writeFileSync(path.join(distDir, 'inclusive-layer.js'), out, 'utf8');
   fs.copyFileSync(path.join(srcDir, 'inclusive-layer.css'), path.join(distDir, 'inclusive-layer.css'));
 
-  const jsBytes = Buffer.byteLength(banner + body);
-  console.log(`[build] dist/inclusive-layer.js  (${(jsBytes / 1024).toFixed(1)} KiB)`);
-  console.log('[build] dist/inclusive-layer.css');
+  console.log(`[build] dist/inclusive-layer.js  (${(Buffer.byteLength(out) / 1024).toFixed(1)} KiB)`);
+  console.log(`[build] dist/inclusive-layer.css (${(Buffer.byteLength(css) / 1024).toFixed(1)} KiB, 参考用)`);
 }
 
 main();

@@ -5,7 +5,7 @@
 (function (global, IL) {
   'use strict';
 
-  function instance() { return IL._instance; }
+  var zhPromise = null;
 
   function ensure() {
     if (!IL._instance) IL.init({});
@@ -25,19 +25,29 @@
   IL.on = function (event, handler) { ensure().ctx.bus.on(event, handler); return IL; };
   IL.off = function (event, handler) { ensure().ctx.bus.off(event, handler); return IL; };
 
-  /** 注册自定义 ASR Provider（本地 sherpa-onnx / 私有转写网关等），见 docs/asr-guide.md。 */
-  IL.registerProvider = function (provider) { ensure().registry.register(provider); return IL; };
+  /** 注册自定义 ASR Provider（本地 sherpa / 私有网关 / 扩展桥），见 docs/asr-guide.md。 */
+  IL.registerProvider = function (provider) {
+    ensure().registry.register(provider);
+    return IL;
+  };
+
+  IL.unregisterProvider = function (id) {
+    if (IL._instance) IL._instance.registry.unregister(id);
+    return IL;
+  };
 
   IL.setTheme = function (theme) { ensure().controllers.visual.setTheme(theme); return IL; };
+  IL.setPreset = function (name) {
+    var inst = ensure();
+    IL.modules.presets.apply(name, inst.ctx, inst.controllers);
+    inst.ctx.currentPreset = name;
+    inst.toolbar.render();
+    return IL;
+  };
 
-  /** 恢复默认视觉/朗读/字幕设置，并清空本地持久化。 */
   IL.reset = function () {
     var inst = ensure();
-    inst.controllers.reader.stop();
-    inst.controllers.visual.reset();
-    inst.controllers.captions.stop();
-    inst.ctx.store.clear();
-    inst.ctx.bus.emit('reset');
+    inst.toolbar.resetAll();
     return IL;
   };
 
@@ -57,31 +67,112 @@
 
   IL.state = function () {
     if (!IL._instance) return { initialized: false };
-    var c = IL._instance.controllers;
+    var inst = IL._instance;
+    var c = inst.controllers;
     return {
       initialized: true,
-      panelOpen: IL._instance.toolbar.open,
+      panelOpen: inst.toolbar.open,
       reader: c.reader.state,
+      readerProgress: { index: c.reader.index, total: c.reader.queue.length },
       captionsRunning: c.captions.running,
+      captionsCount: c.captions.entries.length,
+      provider: c.captions.provider ? c.captions.provider.id : '',
       theme: c.visual.cfg.theme,
-      zoom: c.visual.cfg.zoom
+      zoom: c.visual.cfg.zoom,
+      zoomMode: c.visual.cfg.zoomMode,
+      preset: inst.ctx.currentPreset,
+      zhPack: !!(IL.zh && IL.zh.ready)
     };
+  };
+
+  /** 朗读一段外部文本（不依赖页面 DOM） */
+  IL.speak = function (text) { ensure().controllers.reader.readText(text); return IL; };
+  IL.stopSpeaking = function () { if (IL._instance) IL._instance.controllers.reader.stop(); return IL; };
+
+  /** 字幕：启动 / 停止（供扩展注入、页面自定义按钮调用） */
+  IL.startCaptions = function () { ensure().controllers.captions.start(); return IL; };
+  IL.stopCaptions = function () { if (IL._instance) IL._instance.controllers.captions.stop(); return IL; };
+
+  /** 字幕：导出当前记录（不触发下载时可用 plainText） */
+  IL.getTranscript = function () {
+    if (!IL._instance) return [];
+    return IL._instance.controllers.captions.entries.map(function (e) {
+      return { text: e.text, speaker: e.speaker, time: e.t };
+    });
+  };
+
+  /** 页面自检，返回结构化结果（不打开面板也可调用） */
+  IL.audit = function () { return IL.modules.audit.run(); };
+
+  /**
+   * 加载中文增强包（拼音 / 简繁）。已加载则直接 resolve。
+   * 地址优先取 config.zhPackUrl，其次按脚本目录推导。
+   */
+  IL.loadZhPack = function () {
+    if (IL.zh && IL.zh.ready) return Promise.resolve();
+    if (zhPromise) return zhPromise;
+
+    var cfg = IL.configNow || {};
+    var url = cfg.zhPackUrl;
+    if (!url && IL._baseUrl) url = IL._baseUrl + 'inclusive-layer-zh.js';
+    if (!url) url = 'inclusive-layer-zh.js';
+
+    zhPromise = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = url;
+      script.async = true;
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        script.onload = script.onerror = null;
+        if (script.parentNode) script.parentNode.removeChild(script);
+        reject(new Error('zh-pack-timeout'));
+      }, 8000);
+      script.onload = function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (IL.zh && IL.zh.ready) resolve();
+        else reject(new Error('zh-pack-empty'));
+      };
+      script.onerror = function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        reject(new Error('zh-pack-load-failed'));
+      };
+      document.head.appendChild(script);
+    }).catch(function (err) {
+      zhPromise = null;
+      throw err;
+    });
+
+    return zhPromise;
   };
 
   IL.publicAPI = function () {
     return {
       init: IL.init, open: IL.open, close: IL.close, toggle: IL.toggle,
-      on: IL.on, off: IL.off, registerProvider: IL.registerProvider,
-      setTheme: IL.setTheme, reset: IL.reset, destroy: IL.destroy,
-      state: IL.state, version: IL.version
+      on: IL.on, off: IL.off,
+      registerProvider: IL.registerProvider, unregisterProvider: IL.unregisterProvider,
+      setTheme: IL.setTheme, setPreset: IL.setPreset,
+      reset: IL.reset, destroy: IL.destroy, state: IL.state,
+      speak: IL.speak, stopSpeaking: IL.stopSpeaking,
+      startCaptions: IL.startCaptions, stopCaptions: IL.stopCaptions,
+      getTranscript: IL.getTranscript, audit: IL.audit,
+      loadZhPack: IL.loadZhPack,
+      version: IL.version
     };
   };
 
-  // 自动初始化：页面可通过 window.InclusiveLayerConfig 覆盖默认配置；
-  // 显式调用 InclusiveLayer.init(config) 会覆盖自动配置。
+  // 自动初始化：页面可通过 window.InclusiveLayerConfig 覆盖默认配置。
+  // 若页面已显式调用 init，或同一脚本被重复注入，则跳过，避免重复挂载与状态丢失。
   function autoInit() {
+    if (IL._instance) return;
     var cfg = global.InclusiveLayerConfig || {};
-    if (cfg.autoInit !== false) IL.init(cfg);
+    if (cfg.autoInit === false) return;
+    IL.init(cfg);
   }
 
   if (document.readyState === 'loading') {

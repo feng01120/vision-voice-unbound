@@ -29,11 +29,9 @@ body {
 .article {
   max-width: 820px;
   margin: 0 auto;
-  padding: 0 20px 48px;
+  padding: 24px 20px;
   background: #fff;
   border-radius: 16px;
-  padding-top: 24px;
-  padding-bottom: 24px;
 }
 
 .article h2 { margin-top: 28px; }
@@ -67,6 +65,42 @@ figure img {
   padding: 12px 16px;
 }
 
+.demo-actions, .demo-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0;
+}
+.demo-actions button, .demo-form button {
+  padding: 7px 12px;
+  border: 1px solid #c9d4e8;
+  background: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.demo-actions button:hover, .demo-form button:hover { background: #f0f4ff; }
+.demo-form label { flex-basis: 100%; font-weight: 600; }
+.demo-form input { flex: 1 1 280px; padding: 7px 10px; border: 1px solid #c9d4e8; border-radius: 8px; }
+.demo-note { color: #555; font-size: 13px; }
+#demo-status { color: #1a7f37; font-size: 13px; }
+
+.audit-result {
+  border: 1px solid #e6e8ee;
+  border-radius: 10px;
+  padding: 8px 16px;
+  background: #fbfcfe;
+}
+.audit-result ul { padding-left: 20px; }
+
+.audit-samples {
+  border: 1px dashed #d0a0a0;
+  border-radius: 10px;
+  padding: 8px 16px;
+  background: #fffafa;
+}
+.audit-samples img { background: #ddd; }
+
 blockquote {
   border-left: 4px solid #1a73e8;
   margin: 16px 0;
@@ -85,7 +119,7 @@ code {
 .site-footer {
   max-width: 820px;
   margin: 0 auto;
-  padding: 0 20px 40px;
+  padding: 24px 20px 40px;
   color: #666;
   font-size: 13px;
 }

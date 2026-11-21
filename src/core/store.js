@@ -70,6 +70,11 @@
     this.memory.remove(this.key);
   };
 
+  /** 整体替换存储内容（用于保存完整设置快照） */
+  Store.prototype.replace = function (data) {
+    this._write(data || {});
+  };
+
   function isPlain(v) {
     return v !== null && typeof v === 'object' && !Array.isArray(v);
   }

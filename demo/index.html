@@ -3,90 +3,227 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>inclusive-layer · 无障碍工具条演示页</title>
+  <title>inclusive-layer · 网页无障碍增强演示</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="demo.css">
-  <!-- 1. 引入样式（CSS 在前） -->
-  <link rel="stylesheet" href="../dist/inclusive-layer.css">
 </head>
 <body>
   <header class="site-header">
     <h1>网页无障碍增强演示页</h1>
-    <p>这一页用来验证工具条的朗读、视觉辅助与实时字幕能力。引入方式见页面底部脚本注释。</p>
-    <!-- 复用宿主已有入口：脚本会自动绑定该按钮 -->
+    <p>这一页用来验证朗读、视觉辅助、实时字幕与页面自检。整页只引入了一条脚本，样式已内联进 Shadow DOM，不会污染站点 CSS。</p>
     <button type="button" id="a11yToggle" class="host-entry" aria-expanded="false" aria-controls="il-panel">
       无障碍浏览
     </button>
   </header>
 
   <main class="article">
-    <h2>一、朗读与指读测试</h2>
-    <p>
-      工具条可以把页面文字朗读出来：点击「开始连读」会按页面顺序逐段朗读并高亮当前段落；
-      开启「悬停指读」后，把鼠标悬停或用键盘聚焦到任意段落，即可朗读该处文字。
-    </p>
-    <p>
-      对于图片，请填写 <code>alt</code> 文本；对于无语义标签，请用 <code>title</code> 或
-      <code>role</code> 标注真实含义，朗读与读屏才能准确理解页面。
-    </p>
+    <section aria-labelledby="s1">
+      <h2 id="s1">一、朗读与指读</h2>
+      <p>
+        点击工具条里的「开始连读」，会按页面顺序逐段朗读并高亮当前段落；开启「悬停指读」后，
+        把鼠标悬停或用键盘聚焦到任意段落，即可朗读该处文字。
+      </p>
+      <p>
+        长段落会自动按句切分，避免浏览器单条朗读被截断。朗读结束后，原来的高亮样式会被精确还原，
+        不会给页面留下一层“洗不掉的”内联样式。
+      </p>
+      <figure>
+        <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+             alt="演示占位图：一张用于验证图片替代文本朗读的灰色方块">
+        <figcaption>图：图片的 alt 文本会被朗读出来。</figcaption>
+      </figure>
+      <blockquote>“一次集成，惠及所有访问者。”——增强层不需要重建整站。</blockquote>
+    </section>
 
-    <figure>
-      <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
-           alt="演示占位图：一张用于验证图片 alt 朗读的灰色方块">
-      <figcaption>图：图片的 alt 文本会被朗读出来。</figcaption>
-    </figure>
+    <section aria-labelledby="s2">
+      <h2 id="s2">二、预设与视觉辅助</h2>
+      <p>下面是四个常用预设。它们会先复位相关设置再套用，避免上一次的残留互相干扰。也可以直接在工具条「视觉」分组里逐项调整。</p>
+      <div class="demo-actions">
+        <button type="button" data-preset="lowVision">低视力</button>
+        <button type="button" data-preset="dyslexia">读写障碍</button>
+        <button type="button" data-preset="senior">长者关怀</button>
+        <button type="button" data-preset="photosensitive">减少动效</button>
+        <button type="button" data-preset="none">复位</button>
+      </div>
+      <p class="demo-note">低视力会套用高对比、1.4 倍缩放、文本间距与大指针；读写障碍会启用易读字体、宽松间距与阅读尺。</p>
 
-    <h3>列表示例</h3>
-    <ul>
-      <li>视障用户：依赖朗读、高对比与屏幕阅读顺序。</li>
-      <li>听障用户：需要把现场声音转成可见字幕。</li>
-      <li>读写障碍用户：需要更大字号、宽松行距与友好字体。</li>
-      <li>老年用户：需要放大指针、清晰按钮与简洁布局。</li>
-    </ul>
+      <table class="demo-table">
+        <thead>
+          <tr><th>能力</th><th>面向人群</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>语音朗读</td><td>视障 / 读写障碍</td><td>指读 + 连读，按句切分，语速音量可调</td></tr>
+          <tr><td>视觉辅助</td><td>低视力 / 读写障碍</td><td>整页或逐元素缩放、四套主题、文本间距、阅读尺</td></tr>
+          <tr><td>实时字幕</td><td>听障</td><td>可插拔 ASR：浏览器识别、本地 sherpa、扩展桥</td></tr>
+          <tr><td>页面自检</td><td>站点维护者</td><td>11 条 WCAG 常见问题，输出可复制报告</td></tr>
+        </tbody>
+      </table>
+    </section>
 
-    <blockquote>
-      “一次集成，惠及所有访问者。”——无障碍工具条是叠加在原网站之上的增强层，不需要重建整站。
-    </blockquote>
+    <section aria-labelledby="s3">
+      <h2 id="s3">三、本地实时字幕（听障场景）</h2>
+      <p>
+        先启动仓库里的本地服务：<code>python server/asr_server.py --engine mock</code>（零依赖，验证链路）
+        或 <code>--engine sherpa --model-dir &lt;模型&gt;</code>（真实离线识别）。然后点下面的按钮，
+        对着麦克风说话。音频只发往你填的本机地址。
+      </p>
+      <div class="demo-form">
+        <label for="ws-url">本地字幕服务地址</label>
+        <input id="ws-url" type="text" value="ws://127.0.0.1:8765" spellcheck="false">
+        <button type="button" id="start-sherpa">开始本地字幕</button>
+        <button type="button" id="stop-caps">停止</button>
+        <button type="button" id="load-zh">加载拼音 / 简繁包</button>
+        <span id="demo-status" role="status" aria-live="polite"></span>
+      </div>
+      <p class="demo-note">
+        字幕右上角可拖动、可复制全文，支持 TXT / SRT / VTT / Markdown 导出；说话人编号由服务端
+        <code>--speaker-model</code> 提供。拼音与简繁转换需要先加载中文增强包。
+      </p>
 
-    <h2>二、视觉辅助测试</h2>
-    <p>
-      在工具条「视觉」分组里可以调整字号缩放、配色主题、行距，开关十字准线、放大指针与纯文本模式。
-      所有改动只作用于本次浏览，退出工具条后自动清理，不在页面残留样式。
-    </p>
+      <h3>字幕演示对白</h3>
+      <div class="chat-demo">
+        <p><strong>同学 A：</strong>请问这个工具条需要改原网站吗？</p>
+        <p><strong>同学 B：</strong>不需要，它是叠加层，引入一条脚本即可。</p>
+        <p><strong>老师：</strong>如果听见声音却看不清字，希望它能帮上忙。</p>
+      </div>
+    </section>
 
-    <table class="demo-table">
-      <thead>
-        <tr><th>能力</th><th>面向人群</th><th>说明</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>语音朗读</td><td>视障 / 读写障碍</td><td>指读 + 连读，语速音量可调</td></tr>
-        <tr><td>高对比主题</td><td>低视力</td><td>四套配色切换</td></tr>
-        <tr><td>实时字幕</td><td>听障</td><td>可插拔 ASR，首版内置浏览器识别</td></tr>
-      </tbody>
-    </table>
+    <section aria-labelledby="s4">
+      <h2 id="s4">四、页面无障碍自检</h2>
+      <p>工具条内置 11 条常见规则（图片替代文本、控件名称、表单标签、标题层级、语言、重复 id、模糊链接、iframe 标题、表头、正 tabindex、自动播放）。点一下就能生成报告，复制给前端同学修。</p>
+      <div class="demo-actions">
+        <button type="button" id="run-audit">运行自检</button>
+        <button type="button" id="copy-audit">复制 Markdown</button>
+      </div>
+      <div id="audit-result" class="audit-result" hidden>
+        <h3>自检结果</h3>
+        <ul id="audit-list"></ul>
+      </div>
 
-    <h2>三、实时字幕场景</h2>
-    <p>
-      点击字幕组的「开启字幕」并允许麦克风权限，对着麦克风说话，文字会实时显示在字幕浮层。
-      课堂、会议、一对一交流都可以用这条链路把声音变成看得见的字。
-    </p>
-    <div class="chat-demo" aria-label="对话示例">
-      <p><strong>同学 A：</strong>请问这个工具条需要改原网站吗？</p>
-      <p><strong>同学 B：</strong>不需要，它是叠加层，引入一条脚本即可。</p>
-    </div>
+      <h3>以下是无障碍反例（故意留的，供自检演示）</h3>
+      <div class="audit-samples">
+        <p>1. 一张没有 alt 的图片：</p>
+        <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="48" height="48">
+        <p>2. 一个没有名称的按钮：<button type="button"><span aria-hidden="true">🔍</span></button></p>
+        <p>3. 一个没有标签的输入框：<input type="text" placeholder="比如：邮箱"></p>
+        <p>4. 一个含义模糊的链接：<a href="#s4">点击这里</a></p>
+      </div>
+    </section>
+
+    <section aria-labelledby="s5">
+      <h2 id="s5">五、键盘与分享</h2>
+      <ul>
+        <li><code>Alt + A</code> 打开 / 关闭面板（输入框内不触发）</li>
+        <li><code>Alt + R</code> 开始 / 停止连读</li>
+        <li><code>Alt + C</code> 开始 / 停止字幕</li>
+        <li><code>Esc</code> 关闭面板，焦点回到入口按钮</li>
+      </ul>
+      <p>
+        面板「帮助」里可以生成分享链接，形如
+        <code>#il=preset:lowVision,theme:contrast,zoom:1.3,caps:1</code>。
+        对方打开同一页面就会套用同样的设置；链接里的键值经过白名单校验，不会执行任意代码。
+      </p>
+    </section>
 
     <p class="a11y-decor">这一行带 <code>a11y-decor</code> 类，开启纯文本模式时会被隐藏。</p>
-    <p data-a11y-ignore>这一行带 <code>data-a11y-ignore</code>，朗读与字幕流程会跳过它。</p>
+    <p data-a11y-ignore>这一行带 <code>data-a11y-ignore</code>，朗读与连读流程会跳过它。</p>
   </main>
 
   <footer class="site-footer">
-    <p>参考开源项目与文献清单见仓库 <code>REFERENCES.md</code>；接入指南见 <code>docs/</code>。</p>
+    <p>参考开源项目与文献见 <code>REFERENCES.md</code>；接入指南、ASR 协议与 WCAG 对照见 <code>docs/</code>。</p>
   </footer>
 
-  <!-- 2. 引入脚本（建议 body 底部；自动初始化，也可显式 InclusiveLayer.init(config)） -->
+  <script>
+    // 中文增强包地址：不自动加载，点“加载拼音 / 简繁包”时才拉取
+    window.InclusiveLayerConfig = {
+      zhPackUrl: '../dist/inclusive-layer-zh.js',
+      captions: { provider: 'auto', audioSource: 'mic' }
+    };
+  </script>
+  <!-- 单脚本接入：CSS 已内联，不再需要单独的 <link> -->
   <script src="../dist/inclusive-layer.js"></script>
   <script>
-    // 可选：显式覆盖配置（不写这段则使用默认 + 自动初始化）
-    // window.InclusiveLayerConfig = { lang: 'zh-CN', captions: { provider: 'auto' } };
+    (function () {
+      var IL = window.InclusiveLayer;
+      var status = document.getElementById('demo-status');
+
+      function say(text) {
+        status.textContent = text;
+        setTimeout(function () { if (status.textContent === text) status.textContent = ''; }, 4000);
+      }
+
+      document.querySelectorAll('[data-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          IL.setPreset(btn.getAttribute('data-preset'));
+          say('已套用预设：' + btn.textContent);
+        });
+      });
+
+      document.getElementById('start-sherpa').addEventListener('click', function () {
+        var url = document.getElementById('ws-url').value.trim();
+        if (!/^wss?:\/\//.test(url)) { say('地址应以 ws:// 或 wss:// 开头'); return; }
+        var inst = IL._instance;
+        if (!inst) { IL.init({}); inst = IL._instance; }
+        inst.ctx.config.captions.provider = 'sherpa-ws';
+        inst.ctx.config.captions.audioSource = 'mic';
+        inst.ctx.config.sherpa.url = url;
+        IL.open();
+        IL.startCaptions();
+        say('已连接 ' + url + '，请对着麦克风说话');
+      });
+
+      document.getElementById('stop-caps').addEventListener('click', function () {
+        IL.stopCaptions();
+        say('字幕已停止');
+      });
+
+      document.getElementById('load-zh').addEventListener('click', function () {
+        IL.loadZhPack().then(function () { say('中文增强包已加载：拼音与简繁可用'); })
+          .catch(function (e) { say('加载失败：' + e.message); });
+      });
+
+      function renderAudit() {
+        var issues = IL.audit();
+        var list = document.getElementById('audit-list');
+        list.innerHTML = '';
+        if (!issues.length) {
+          var li = document.createElement('li');
+          li.textContent = '没有发现已知问题。仍建议用真实读屏软件复核。';
+          list.appendChild(li);
+        } else {
+          issues.forEach(function (it) {
+            var li = document.createElement('li');
+            var samples = (it.samples || []).map(function (s) { return s.path || s.tag; }).join('、');
+            li.textContent = '[' + it.rule + '] ' + (it.label || '') + ' × ' + (it.count || 1)
+              + (samples ? '（示例：' + samples + '）' : '');
+            list.appendChild(li);
+          });
+        }
+        document.getElementById('audit-result').hidden = false;
+        return issues;
+      }
+
+      document.getElementById('run-audit').addEventListener('click', function () {
+        var issues = renderAudit();
+        say('自检完成：' + issues.length + ' 个问题');
+      });
+
+      document.getElementById('copy-audit').addEventListener('click', function () {
+        var issues = renderAudit();
+        var md = IL.modules.audit.toMarkdown(issues, IL._instance.ctx.i18n);
+        var done = function () { say('报告已复制'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(md).then(done, function () { say('复制失败，请手动选择结果'); });
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = md;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); done(); } catch (e) { say('复制失败'); }
+          document.body.removeChild(ta);
+        }
+      });
+    })();
   </script>
 </body>
 </html>

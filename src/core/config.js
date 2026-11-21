@@ -13,28 +13,57 @@
     // 是否把设置持久化到 localStorage
     persist: true,
     storageKey: 'inclusive-layer:settings',
+    // 调试日志
+    debug: false,
+    // 中文增强包地址；留空按脚本目录推导 inclusive-layer-zh.js
+    zhPackUrl: '',
+    // 严格 CSP 站点可指定 nonce，注入的 <style> 会带上该值
+    styleNonce: '',
+    // 是否在 DOMContentLoaded 后自动初始化
+    autoInit: true,
+
+    shortcuts: {
+      enabled: true,
+      open: 'alt+a',
+      read: 'alt+r',
+      captions: 'alt+c'
+    },
 
     reader: {
       enabled: true,
-      // 悬停/聚焦即朗读（默认关闭，避免误触；开启后指读更顺手）
+      // 悬停/聚焦即朗读（默认关闭，避免误触）
       hoverRead: false,
-      // 语速 0.5 - 2，音量 0 - 1
+      // 选中文字后按快捷键 / 点击「朗读选中」朗读选区
+      selectionRead: true,
       rate: 1,
       volume: 1,
-      // 语音包 URI，留空使用浏览器默认
       voiceURI: '',
-      // 朗读时高亮当前元素并滚动跟随
-      highlight: true
+      highlight: true,
+      // 长文本按句切分，规避浏览器单条朗读被截断
+      chunk: true,
+      maxChunk: 160,
+      // 跳过不可见节点
+      skipHidden: true
     },
 
     visual: {
-      // 整页字号缩放系数 0.8 - 2
+      // page：整页 zoom；text：逐元素字号缩放（不改变 fixed 定位）
+      zoomMode: 'page',
       zoom: 1,
-      // default | contrast | dark | yellow | grayscale
       theme: 'default',
-      // 行距 1.4 - 2.2，字距 px
+      // 文本间距（WCAG 1.4.12）：开启后按下列值统一应用
+      textSpacing: false,
       lineHeight: 1.6,
       letterSpacing: 0,
+      wordSpacing: 0,
+      paragraphSpacing: 0,
+      textAlignLeft: false,
+      dyslexiaFont: false,
+      readingRuler: false,
+      rulerHeight: 34,
+      linkHighlight: false,
+      hideImages: false,
+      pauseAnimations: false,
       largeCursor: false,
       crosshair: false,
       readingMode: false
@@ -42,42 +71,73 @@
 
     captions: {
       enabled: true,
-      // auto | web-speech | 自定义注册名；auto 时按可用性回退
       provider: 'auto',
-      // bottom | top
       position: 'bottom',
-      // sm | md | lg | xl
       fontSize: 'md',
-      // 浮层内保留的最大落定条数
       maxLines: 20,
-      // 是否显示识别中的临时文本
       showInterim: true,
-      // 识别语言，留空跟随全局 lang
-      lang: ''
-    }
+      lang: '',
+      // none | s2t | t2s | pinyin（后三者需中文增强包）
+      transform: 'none',
+      // history：保留历史；latest：只显示最新一句
+      displayMode: 'history',
+      speakers: true,
+      draggable: true,
+      exportFormat: 'txt',
+      // mic：插件自己采集麦克风；external：由外部（浏览器扩展）推送
+      audioSource: 'mic'
+    },
+
+    sherpa: {
+      url: '',
+      reconnect: true,
+      maxRetries: 4,
+      sampleRate: 16000
+    },
+
+    audit: { enabled: true },
+    presets: { enabled: true }
   };
 
   function isPlainObject(v) {
     return v !== null && typeof v === 'object' && !Array.isArray(v);
   }
 
+  // 深拷贝，确保运行时配置不会反向引用（并污染）默认值
+  function clone(v) {
+    if (Array.isArray(v)) return v.map(clone);
+    if (isPlainObject(v)) {
+      var o = {};
+      Object.keys(v).forEach(function (k) { o[k] = clone(v[k]); });
+      return o;
+    }
+    return v;
+  }
+
   function deepMerge(base, override) {
-    if (!isPlainObject(override)) return base;
-    var out = Array.isArray(base) ? base.slice() : Object.assign({}, base);
+    if (!isPlainObject(override)) return clone(base);
+    var out = clone(base);
     Object.keys(override).forEach(function (key) {
       var ov = override[key];
       if (isPlainObject(ov) && isPlainObject(out[key])) {
         out[key] = deepMerge(out[key], ov);
       } else if (ov !== undefined) {
-        out[key] = ov;
+        out[key] = clone(ov);
       }
     });
     return out;
+  }
+
+  function deepFreeze(obj) {
+    if (!isPlainObject(obj) && !Array.isArray(obj)) return obj;
+    Object.keys(obj).forEach(function (k) { deepFreeze(obj[k]); });
+    return Object.freeze(obj);
   }
 
   function resolve(overrides) {
     return deepMerge(DEFAULTS, overrides || {});
   }
 
-  IL.config = { DEFAULTS: DEFAULTS, resolve: resolve, deepMerge: deepMerge };
+  deepFreeze(DEFAULTS);
+  IL.config = { DEFAULTS: DEFAULTS, resolve: resolve, deepMerge: deepMerge, clone: clone };
 })(window.InclusiveLayer = window.InclusiveLayer || {});

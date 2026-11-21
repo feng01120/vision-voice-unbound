@@ -1,188 +1,178 @@
-# inclusive-layer · 网页无障碍增强工具条
+# inclusive-layer
 
-> 面向**视障、听障、读写障碍、肢体障碍及老年人群**的可嵌入网页增强层。
-> 不重建整站，一条脚本即可为所有访问者叠加：语音朗读、视觉辅助、可插拔实时字幕。
+**给任意网页加一层无障碍能力：朗读、视觉辅助、页面自检，以及不经过云端的实时字幕。**
 
-- **零运行时依赖**：原生 JavaScript + CSS，无需构建即可在任意页面引入。
-- **隐私优先**：设置仅存本机浏览器；朗读走浏览器本地 TTS；识别引擎可插拔，可完全离线对接本地 ASR。
-- **样式隔离**：工具条 / 面板 / 字幕浮层挂在 Shadow DOM 内，不被宿主站点 CSS 污染，也不污染宿主页面。
-- **可二次开发**：ASR Provider、朗读策略、视觉主题均留有扩展点。
+一条脚本接入，样式封装在 Shadow DOM 里，不改造原网站；听障场景可以接浏览器自带识别、本机
+[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 离线识别，或抓取标签页声音的浏览器扩展。
 
----
-
-## 功能一览
-
-### 朗读（TTS，基于浏览器 SpeechSynthesis）
-- **连读**：按页面 DOM 顺序逐段朗读，当前段落高亮并滚动跟随。
-- **指读**：悬停或键盘聚焦即朗读该元素（默认关闭，可在面板开启，避免误触）。
-- 语速、音量可调；可选择系统已安装语音包。
-- 自动跳过脚本、样式、工具条自身及标注 `data-a11y-ignore` / `.a11y-hide` 的节点。
-
-### 视觉辅助
-- 整页字号缩放（0.8–2 倍）。
-- 四套高对比 / 深色 / 黄底 / 灰度主题。
-- 行距、字距调节；十字准线；放大指针；纯文本阅读模式。
-- 所有注入样式在退出 / 重置时自动清理，不在页面残留。
-
-### 实时字幕（可插拔 ASR 适配层）
-- 首版内置 **Web Speech Provider**（浏览器内置识别）。
-- 字幕浮层：临时（识别中）/ 落定文本区分显示，字号、位置可调，支持复制、导出 TXT、清空。
-- **预留本地 / 私有 ASR 接入点**：可对接本地 sherpa-onnx 服务、企业私有转写网关，实现离线、隐私友好的离线字幕（见 [docs/asr-guide.md](docs/asr-guide.md)）。
-- 说话人字段已预留，支持声纹分离的 Provider 可填入说话人标识。
-
-### 工程与体验
-- 设置持久化到 `localStorage`（禁用存储时自动降级到内存）。
-- 键盘可达：所有控件可 Tab 操作，`Esc` 关闭面板，焦点可见。
-- 事件总线对外暴露状态变化，便于站点做联动。
+> 当前版本 `0.2.0`。仓库在本地维护，尚未推送远端；接口与协议已用自动化测试固定。
 
 ---
+
+## 为什么做这个
+
+两件事在真实场景里经常被拆开：
+
+1. **网页无障碍工具条**（[muzihuaner/assist](https://gitee.com/ljcQD/assist) 这类项目）：一次集成，
+   让低视力、读写障碍、肢体障碍用户可以朗读、放大、换配色、开十字线。价值在“站点不用重写”。
+2. **听障实时字幕**（TalkSee 这类桌面应用）：把现场声音变成本地识别出的字，隐私友好、无云成本。
+
+这个项目把两者合成一个**可嵌入的增强层**，并且把字幕做成**可插拔 Provider**：浏览器识别只是兜底，
+真正的离线识别可以放在本机 WebSocket 服务里，浏览器扩展负责抓标签页声音。三条路线共用同一套字幕 UI、
+导出、拼音/简繁与说话人标签。
+
+## 能力一览
+
+| 模块 | 能做什么 | 面向谁 |
+| --- | --- | --- |
+| 朗读 | 悬停/聚焦指读、整页连读、朗读选中、暂停/继续/上一段/下一段、按句切分、高亮还原 | 视障、读写障碍、长者 |
+| 视觉 | 整页 / 逐元素两种缩放、四套主题、文本间距（WCAG 1.4.12）、易读字体、阅读尺、链接高亮、隐藏图片、暂停动画、纯文本模式、大指针、十字线 | 低视力、读写障碍、前庭敏感 |
+| 字幕 | 三种 Provider、临时/落定文本、历史/最新模式、字号位置、拖拽、说话人标签与改名、TXT/SRT/VTT/Markdown 导出、独立 `aria-live` 播报 | 听障 |
+| 字形 | 拼音注音（带声调）、简→繁、繁→简（独立中文包，按需加载） | 中文读写障碍、繁体用户 |
+| 自检 | 11 条常见问题：图片替代文本、控件名称、表单标签、标题跳级、语言、重复 id、模糊链接、iframe 标题、表头、正 tabindex、自动播放；输出可复制 Markdown | 站点维护者 |
+| 预设 | 低视力、读写障碍、长者关怀、听障字幕、减少动效；先复位再套用 | 所有访问者 |
+| 分享 | `#il=preset:lowVision,theme:contrast,zoom:1.3,caps:1`，白名单校验 | 老师/客服发给用户 |
+
+快捷键：`Alt+A` 开合面板、`Alt+R` 连读、`Alt+C` 字幕、`Esc` 关闭并回到入口。输入框内不触发。
 
 ## 快速开始
 
-### 方式一：直接使用构建产物
-
-把 `dist/inclusive-layer.js` 与 `dist/inclusive-layer.css` 放到你的站点静态目录，在页面引入：
-
 ```html
-<head>
-  <!-- CSS 在前 -->
-  <link rel="stylesheet" href="/assets/inclusive-layer/inclusive-layer.css">
-</head>
-<body>
-  <!-- 可选：复用你已有的入口按钮（选择器见配置 entrySelector） -->
-  <button type="button" id="a11yToggle">无障碍浏览</button>
-
-  <!-- 页面底部引入脚本；引入后自动初始化 -->
-  <script src="/assets/inclusive-layer/inclusive-layer.js"></script>
-</body>
+<script src="/path/to/inclusive-layer.js"></script>
 ```
 
-未提供入口按钮时，插件会在右下角自动生成悬浮入口。
+就这一条。CSS 已内联进包，运行时通过 `adoptedStyleSheets` 注入 Shadow DOM（老浏览器回退 `<style>`）。
+不需要单独引 `<link>`，也不会把样式漏到宿主页面。
 
-### 方式二：从源码构建
+想看效果：
 
 ```bash
-npm install        # 本项目无运行时依赖，仅为脚本占位
-npm run build      # 产物输出到 dist/
+node scripts/serve.js --port 8099
+# 打开 http://127.0.0.1:8099/demo/
 ```
 
-### 显式初始化与配置覆盖
+显式初始化与配置：
 
 ```html
 <script>
   window.InclusiveLayerConfig = {
     lang: 'zh-CN',
-    reader: { hoverRead: false, rate: 1, volume: 1 },
-    visual: { theme: 'default' },
-    captions: { provider: 'auto', position: 'bottom', fontSize: 'md', maxLines: 20 }
+    entrySelector: '#a11yToggle, .a11y-entry',
+    zhPackUrl: '/path/to/inclusive-layer-zh.js',
+    captions: { provider: 'auto', audioSource: 'mic' },
+    styleNonce: '...' // 严格 CSP 站点可选
   };
 </script>
-<script src="/assets/inclusive-layer/inclusive-layer.js"></script>
+<script src="/path/to/inclusive-layer.js"></script>
 ```
 
-也可以在脚本加载后手动调用：
+完整配置、API、事件与 hash 规则见 [docs/integration.md](docs/integration.md)。
 
-```js
-InclusiveLayer.init({ lang: 'zh-CN' });
+## 三条字幕路线
+
+### 1. 浏览器识别（兜底，零部署）
+
+`captions.provider = 'web-speech'`（或 `auto` 且未配置本地服务时回退到它）。使用浏览器 `SpeechRecognition` 抓默认麦克风。
+优点是开箱即用；缺点是**只能麦克风、无说话人分离、跨浏览器行为不一致**（Firefox 桌面端支持端侧识别，
+移动端差异更大）。适合快速试用，不适合作为唯一方案。
+
+### 2. 本机 sherpa-onnx（推荐，离线）
+
+```bash
+python -m pip install -r server/requirements.txt
+
+curl -L -o zh.tar.bz2 \
+  https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23.tar.bz2
+tar xf zh.tar.bz2
+
+python server/asr_server.py --engine sherpa \
+  --model-dir sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23 \
+  --speaker-model campplus.onnx   # 可选
 ```
 
-完整接入约定（标注规范、隐藏节点、长文本处理）见 [docs/integration.md](docs/integration.md)。
+服务默认只监听 `127.0.0.1:8765`，把 16 kHz PCM16 流转成 `partial` / `final`。
+`--engine mock` 可零依赖验证整条链路。协议、模型下载、声纹说明见 [server/README.md](server/README.md)。
 
----
+实测（云主机 CPU，14M 中文模型）：5.6 秒音频识别耗时约 0.24 秒；识别结果与模型自带测试音频一致。
 
-## 配置项
+### 3. 浏览器扩展（抓标签页声音）
 
-| 路径 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `lang` | string | `zh-CN` | 界面文案与 TTS / 识别语言偏好 |
-| `entrySelector` | string | `#a11yToggle, .a11y-entry, [data-a11y-entry]` | 复用宿主已有入口按钮的选择器 |
-| `persist` | boolean | `true` | 是否把设置写入 localStorage |
-| `reader.enabled` | boolean | `true` | 朗读总开关 |
-| `reader.hoverRead` | boolean | `false` | 悬停 / 聚焦指读 |
-| `reader.rate` | number | `1` | 语速 0.5–2 |
-| `reader.volume` | number | `1` | 音量 0–1 |
-| `reader.voiceURI` | string | `''` | 指定语音包 URI，空为系统默认 |
-| `reader.highlight` | boolean | `true` | 朗读时高亮当前元素 |
-| `visual.zoom` | number | `1` | 整页字号缩放 0.8–2 |
-| `visual.theme` | string | `default` | `default` / `contrast` / `dark` / `yellow` / `grayscale` |
-| `visual.lineHeight` | number | `1.6` | 行距 1.4–2.2 |
-| `visual.letterSpacing` | number | `0` | 字距（px） |
-| `visual.crosshair` | boolean | `false` | 十字准线 |
-| `visual.largeCursor` | boolean | `false` | 放大指针 |
-| `visual.readingMode` | boolean | `false` | 纯文本模式（隐藏 `.a11y-decor` 节点） |
-| `captions.provider` | string | `auto` | `auto` / `web-speech` / 自定义 Provider 名 |
-| `captions.position` | string | `bottom` | `bottom` / `top` |
-| `captions.fontSize` | string | `md` | `sm` / `md` / `lg` / `xl` |
-| `captions.maxLines` | number | `20` | 浮层保留的最大落定条数 |
-| `captions.showInterim` | boolean | `true` | 是否显示识别中的临时文本 |
-
----
-
-## 公共 API
-
-```js
-InclusiveLayer.init(config?)      // 创建 / 重建实例
-InclusiveLayer.open()            // 打开面板
-InclusiveLayer.close()           // 关闭面板
-InclusiveLayer.toggle()          // 切换面板
-InclusiveLayer.on(event, handler)// 订阅事件
-InclusiveLayer.off(event, handler)
-InclusiveLayer.registerProvider(provider) // 注册自定义 ASR Provider
-InclusiveLayer.setTheme(theme)   // 切换视觉主题
-InclusiveLayer.reset()           // 恢复默认并清空本地持久化
-InclusiveLayer.destroy()         // 销毁实例并清理全部注入
-InclusiveLayer.state()           // 读取当前状态快照
-InclusiveLayer.version           // 版本号
+```
+extension/  ← MV3：tabCapture + offscreen + WebSocket + postMessage 桥
 ```
 
-### 事件
+一次点击完成：注入增强层 → 抓当前标签页声音 → 推到本机服务 → 字幕回到页面。
+安装步骤与权限说明见 [extension/README.md](extension/README.md)。
 
-| 事件 | 回调载荷 | 说明 |
+> 注意：扩展只抓**标签页**声音，不监听环境麦克风；DRM 页面、`chrome://` 页面无法注入。
+
+## 中文增强包（可选）
+
+```bash
+node scripts/gen-zh-data.js   # 由 pinyin-pro + opencc-js 生成数据
+node scripts/build-zh.js      # 输出 dist/inclusive-layer-zh.js
+```
+
+- 拼音覆盖 27,494 个汉字、7,878 个音节分组，带声调（多音字取常用读音）。
+- 简繁单字对 2,737 / 2,970。
+- 按需加载，不拖慢主包；未加载时字形变换会退化为原文并给出提示。
+
+## 自带无障碍，而不是只给别人做无障碍
+
+- 面板是 `role="dialog"`，开合同步 `aria-expanded`，关闭后焦点回到入口；
+- 字幕有独立 `aria-live="polite"` 区域，视觉滚动与读屏播报分离，避免重复朗读；
+- 所有开关是 `role="switch"` + `aria-checked`，滑块带当前值文本；
+- `:focus-visible` 高亮、`Esc` 关闭、输入框内不劫持快捷键；
+- `prefers-reduced-motion` 下自动减少过渡；主题与字号只作用于当前页面，可一键复位。
+
+## 质量与测试
+
+| 套件 | 覆盖 | 运行 |
 | --- | --- | --- |
-| `toolbar:open` | `boolean` | 面板开合状态 |
-| `reader:state` | `{ state: 'speaking' \| 'idle' }` | 朗读状态 |
-| `reader:advance` | `{ index, total, text }` | 连读推进到第几条 |
-| `captions:state` | `{ running, reason? }` | 字幕运行状态 |
-| `visual:zoom` | `{ zoom }` | 缩放变化 |
-| `visual:theme` | `{ theme }` | 主题变化 |
-| `toast` | `{ message }` | 轻提示 |
-| `reset` | — | 已恢复默认 |
+| jsdom 单测 27 项 | 初始化/销毁、面板焦点、预设复位、朗读切分与高亮还原、字幕临时/落定、拼音/简繁、SRT/VTT、Provider 切换与 auto 优先级、文本间距下限、审计跳过隐藏子树、持久化、hash、快捷键、中文包事件、分享链接隐私、重复句去重 | `npm run test:unit` |
+| 服务端单测 6 项 | Origin 白名单、说话人聚类上限、mock 引擎推进 | `python -m unittest discover -s server` |
+| 协议集成 | Node ↔ Python mock：ready/partial/final/说话人/stop | `npm run test:asr` |
+| 真实模型集成 | 14M 中文流式模型 + 完整 WebSocket 链路 | `IL_MODEL_DIR=... npm run test:asr:real` |
+| 浏览器 E2E | Edge 无头 + 假麦克风：单脚本、Shadow 样式、面板、预设、自检、中文包、本地字幕全链路 | `npm run test:e2e` |
 
----
-
-## 能力边界（请务必阅读）
-
-本项目是**务实的增强层**，不是读屏器，也不承诺替代系统级辅助技术。以下边界受浏览器与底层能力约束：
-
-- **Web Speech 识别**
-  - 仅采集**默认麦克风输入**，无法抓取系统音频或页面视频 / 音频音轨；
-  - **无说话人分离**（多人对话无法区分谁说的）；
-  - 识别质量由浏览器厂商决定，跨浏览器行为、标点、停顿处理可能不一致；
-  - Firefox Android 不支持；Safari iOS 在后台标签页行为不稳定；
-  - 若需要离线、隐私友好、可区分说话人，应接入本地 sherpa-onnx 或私有 ASR 服务（见 [docs/asr-guide.md](docs/asr-guide.md)）。
-- **TTS 语音**：可用音色与语音包取决于浏览器与操作系统已安装的语音数据。
-- **整页缩放**：基于 CSS `zoom`；个别使用绝对定位、固定高度的老旧布局在放大后可能错位，需站点自行适配。
-- 工具条**不修复**站点本身的语义化缺陷：图片缺 `alt`、按钮无标签、表格无序等问题仍需内容方补全（见接入指南标注规范）。
-
-## 隐私说明
-
-- 不写入 Cookie，不发送分析 / 遥测数据；设置仅保存在本机 `localStorage`（存储被禁用时降级到内存）。
-- 内置 Web Speech 识别的音频处理路径由浏览器厂商实现，其隐私策略以所用浏览器为准；如需音频不出本机，请接入本地 ASR Provider。
+缺陷清理记录（3 轮 × 10 项）见 [docs/qa-log.md](docs/qa-log.md)；与同类项目的对比见
+[docs/comparison.md](docs/comparison.md)。
 
 ## 兼容性
 
-- 现代浏览器：Chrome / Edge / Safari 14.1+ / Firefox 160+（桌面）。
-- TTS（SpeechSynthesis）兼容性优于语音识别；识别能力以 `docs/asr-guide.md` 的兼容表为准。
-- 不支持 Internet Explorer。
+- Chromium 系（Chrome / Edge / Brave）：完整功能，含扩展与 `tabCapture`。
+- Firefox：工具条、朗读、字幕（Web Speech 桌面端）可用；扩展未适配。
+- Safari：基础工具条与朗读可用；语音识别/音频采集行为随系统版本差异较大，需实测。
+- 不支持 IE；需要 `Element.closest`、`ShadowRoot`、`SpeechSynthesis`（缺失时对应模块会明确提示而不是报错）。
 
-## 文档索引
+## 隐私
 
-- [docs/integration.md](docs/integration.md) — 站点接入与标注规范
-- [docs/asr-guide.md](docs/asr-guide.md) — 接入本地 / 私有 ASR 服务指南
-- [docs/wcag-map.md](docs/wcag-map.md) — 与 WCAG 2.1 AA 的对照
-- [DEVELOPER.md](DEVELOPER.md) — 架构与二次开发说明
-- [REFERENCES.md](REFERENCES.md) — 参考的开源项目与文献清单
+- 默认零遥测、零网络请求；只有显式加载中文包或连接你配置的字幕服务时才有网络。
+- 麦克风只在点击「开始字幕」后申请；分享链接不会静默抢麦克风（未授权时只打开面板）。
+- 本地服务不落盘音频与文本；浏览器扩展停止即释放音轨。
+- 服务端默认只允许本机页面与浏览器扩展连接（Origin 白名单）。
 
-## 许可
+## 目录
 
-[MIT](LICENSE) © inclusive-layer contributors
+```
+src/            # 源码（core / modules / captions / ui / zh）
+dist/           # 构建产物：主包、参考 CSS、中文包
+demo/           # 演示页
+docs/           # 接入、ASR、WCAG、缺陷记录、对比
+server/         # Python 本地字幕服务（mock / sherpa）
+extension/      # Chromium MV3 扩展
+tests/          # jsdom / 协议 / 真实模型 / Edge E2E
+scripts/        # 构建、中文数据、静态服务
+```
+
+## 已知局限
+
+- 字幕质量取决于模型；14M 模型轻快但准确率有限，正式场景建议换更大的流式模型。
+- 说话人是**在线声纹聚类**，不是严格的离线 diarization；音色接近时会串号。
+- 拼音多音字按常用读音，不结合上下文分词。
+- 工具条无法修复站点本身的语义错误；自检只覆盖常见 11 条，仍需读屏实测。
+- 扩展只适配 Chromium；Firefox 需要另一套 API 适配。
+
+## 许可与参考
+
+MIT。参考项目、标准与 API 文档见 [REFERENCES.md](REFERENCES.md)。

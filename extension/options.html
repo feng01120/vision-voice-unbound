@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>inclusive-layer 扩展设置</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 15px/1.7 system-ui, "Microsoft YaHei", sans-serif; max-width: 680px; margin: 32px auto; padding: 0 20px; }
+    h1 { font-size: 20px; }
+    label { display: block; margin: 18px 0 6px; font-weight: 600; }
+    input[type=text], select { width: 100%; padding: 9px 10px; box-sizing: border-box; }
+    .hint { color: #666; font-size: 13px; margin-top: 6px; }
+    .row { display: flex; gap: 12px; align-items: center; margin-top: 20px; }
+    button { padding: 9px 16px; cursor: pointer; }
+    #status { margin-left: 8px; font-size: 13px; }
+    code { background: rgba(127,127,127,.15); padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>网页无障碍增强 · 扩展设置</h1>
+  <p>扩展会把当前标签页的声音送到本机字幕服务，识别在你的电脑上完成，不上传云端。</p>
+
+  <label for="ws">本地字幕服务地址</label>
+  <input id="ws" type="text" placeholder="ws://127.0.0.1:8765">
+  <p class="hint">默认 <code>ws://127.0.0.1:8765</code>。先运行 <code>python3 server/asr_server.py</code>。</p>
+
+  <label for="lang">识别语言</label>
+  <select id="lang">
+    <option value="zh-CN">中文（普通话）</option>
+    <option value="en-US">English</option>
+  </select>
+
+  <label><input id="autoOpen" type="checkbox"> 点击扩展图标时自动打开无障碍面板</label>
+
+  <div class="row">
+    <button id="save">保存</button>
+    <button id="test">测试连接</button>
+    <span id="status" role="status" aria-live="polite"></span>
+  </div>
+
+  <p class="hint">提示：部分页面（浏览器内置页、扩展商店）不允许注入；这是浏览器限制。</p>
+  <script src="options.js"></script>
+</body>
+</html>
