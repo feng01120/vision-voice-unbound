@@ -13,6 +13,11 @@
 
 > 当前版本 `0.3.2`。公开仓库：[github.com/feng01120/vision-voice-unbound](https://github.com/feng01120/vision-voice-unbound) · [下载 v0.3.2](https://github.com/feng01120/vision-voice-unbound/releases/tag/v0.3.2)；接口与协议已用自动化测试固定。
 
+![demo](docs/demo.gif)
+
+> 上面这段是 `demo/` 页面的真实录制（开面板 → 套「政务便民」预设 → 连读高亮 → 字幕 → 收起），
+> 由 `python3 scripts/capture_demo_gif.py` 可重跑生成，不是拼图。
+
 ---
 
 ## 为什么做这个

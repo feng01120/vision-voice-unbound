@@ -2,6 +2,16 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/) 与 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [未发布]
+
+### 文档
+
+- README 首屏加入 15 秒真实录制动图 `docs/demo.gif`：开面板 → 套「政务便民」预设 →
+  连读高亮 → 字幕 → 收起。动图由 `scripts/capture_demo_gif.py` 生成，可在任意机器上重跑，
+  不是拼图或截图拼接。
+- 录制脚本支持两种模式：`--mode x11`（Xvfb + x11grab，默认，不依赖 Playwright 自带 ffmpeg）
+  与 `--mode playwright`（record_video）。
+
 ## [0.3.2] - 2026-11-21
 
 **启明通听 · Vision & Voice Unbound** 首次公开发布。修复页面自检的一处漏报：控件的可读名称不能把 `aria-hidden` 的装饰文本算进去。主包 215.0 KiB（gzip 57.1 KiB），中文包保持 172.2 KiB / 104.4 KiB gzip。
